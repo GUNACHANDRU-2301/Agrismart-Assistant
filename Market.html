@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart - Market Prices</title>
+    <link rel="stylesheet" href="Agri.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const username = localStorage.getItem('agrismart_username');
+            if (!username) {
+                alert('Please log in first.');
+                window.location.href = 'login.html';  // Redirect to login page
+            }
+            
+            // Load market prices
+            loadMarketPrices();
+            
+            // Initialize price chart
+            initializePriceChart();
+            
+            // Setup location selector
+            document.getElementById('market-location').addEventListener('change', function() {
+                loadMarketPrices(this.value);
+                updatePriceChart(this.value);
+            });
+            
+            // Setup commodity filter
+            document.getElementById('commodity-filter').addEventListener('change', function() {
+                filterPriceTable(this.value);
+            });
+            
+            // Setup date range picker
+            document.getElementById('date-range').addEventListener('change', function() {
+                updatePriceChart(document.getElementById('market-location').value, this.value);
+            });
+            
+            // Setup price alerts form
+            document.getElementById('price-alert-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                setupPriceAlert();
+            });
+            
+            // Setup the export buttons
+            document.getElementById('export-pdf').addEventListener('click', exportPricesPDF);
+            document.getElementById('export-csv').addEventListener('click', exportPricesCSV);
+        });
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <img src="/api/placeholder/80/80" alt="AgriSmart Logo">
+                <h2>AgriSmart</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="crop-management.html"><i class="fas fa-seedling"></i> Crop Management</a></li>
+                <li><a href="disease-detection.html"><i class="fas fa-microscope"></i> Disease Detection</a></li>
+                <li class="active"><a href="market-prices.html"><i class="fas fa-chart-line"></i> Market Prices</a></li>
+                <li><a href="weather.html"><i class="fas fa-cloud-sun-rain"></i> Weather</a></li>
+                <li><a href="soil-health.html"><i class="fas fa-flask"></i> Soil Health</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+            <div class="offline-mode">
+                <label class="switch">
+                    <input type="checkbox" id="offline-toggle">
+                    <span class="slider round"></span>
+                </label>
+                <span>Offline Mode</span>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <div class="language-selector">
+                    <select id="language">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी</option>
+                        <option value="te">తెలుగు</option>
+                        <option value="ta">தமிழ்</option>
+                        <option value="pa">ਪੰਜਾਬੀ</option>
+                    </select>
+                </div>
+                <div class="user-profile">
+                    <span>Welcome, Farmer</span>
+                    <img src="/api/placeholder/40/40" alt="User Profile">
+                </div>
+            </header>
+
+            <!-- Market Prices Section -->
+            <section id="market-prices" class="market-prices-section">
+                <h2>Market Prices</h2>
+                
+                <div class="filters-container">
+                    <div class="filter-group">
+                        <label for="market-location">Market Location:</label>
+                        <select id="market-location">
+                            <option value="nearest">Nearest Market</option>
+                            <option value="state">State Market</option>
+                            <option value="national">National Average</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="commodity-filter">Commodity:</label>
+                        <select id="commodity-filter">
+                            <option value="all">All Commodities</option>
+                            <option value="wheat">Wheat</option>
+                            <option value="rice">Rice</option>
+                            <option value="corn">Corn</option>
+                            <option value="cotton">Cotton</option>
+                            <option value="sugarcane">Sugarcane</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="date-range">Date Range:</label>
+                        <select id="date-range">
+                            <option value="7">Last 7 Days</option>
+                            <option value="30" selected>Last 30 Days</option>
+                            <option value="90">Last 3 Months</option>
+                            <option value="180">Last 6 Months</option>
+                            <option value="365">Last Year</option>
+                        </select>
+                    </div>
+                    <div class="export-buttons">
+                        <button id="export-pdf" class="secondary-btn"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                        <button id="export-csv" class="secondary-btn"><i class="fas fa-file-csv"></i> Export CSV</button>
+                    </div>
+                </div>
+
+                <!-- Today's Market Prices -->
+                <div class="market-card">
+                    <h3>Today's Market Prices</h3>
+                    <div class="price-table-container">
+                        <table class="price-table">
+                            <thead>
+                                <tr>
+                                    <th>Commodity</th>
+                                    <th>Current Price</th>
+                                    <th>Yesterday</th>
+                                    <th>Change</th>
+                                    <th>Weekly Avg</th>
+                                    <th>Monthly Avg</th>
+                                    <th>MSP</th>
+                                </tr>
+                            </thead>
+                            <tbody id="price-table-body">
+                                <!-- This will be populated by JavaScript -->
+                                <tr class="loading-row">
+                                    <td colspan="7">Loading market prices...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="last-updated">Last updated: <span id="last-updated-time">March 19, 2025 09:15 AM</span></p>
+                </div>
+
+                <!-- Price Trends Chart -->
+                <div class="market-card">
+                    <h3>Price Trends</h3>
+                    <div class="chart-container">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <div class="legend-item">
+                            <span class="legend-color wheat"></span>
+                            <span>Wheat</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color rice"></span>
+                            <span>Rice</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color corn"></span>
+                            <span>Corn</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color cotton"></span>
+                            <span>Cotton</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color sugarcane"></span>
+                            <span>Sugarcane</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Price Forecasts -->
+                <div class="market-card">
+                    <h3>Price Forecasts</h3>
+                    <div class="forecast-container">
+                        <div class="forecast-card">
+                            <div class="forecast-header wheat">
+                                <h4>Wheat</h4>
+                                <div class="trend up">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+5.2%</span>
+                                </div>
+                            </div>
+                            <div class="forecast-body">
+                                <p class="forecast-text">Expected to rise due to reduced production in northern states. Best selling window: next 2-3 weeks.</p>
+                                <div class="forecast-chart mini">
+                                    <canvas id="wheatForecastChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="forecast-card">
+                            <div class="forecast-header rice">
+                                <h4>Rice</h4>
+                                <div class="trend down">
+                                    <i class="fas fa-arrow-down"></i>
+                                    <span>-2.8%</span>
+                                </div>
+                            </div>
+                            <div class="forecast-body">
+                                <p class="forecast-text">Prices expected to decline slightly due to bumper harvest. Consider holding if storage is available.</p>
+                                <div class="forecast-chart mini">
+                                    <canvas id="riceForecastChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="forecast-card">
+                            <div class="forecast-header corn">
+                                <h4>Corn</h4>
+                                <div class="trend up">
+                                    <i class="fas fa-arrow-up"></i>
+                                    <span>+3.7%</span>
+                                </div>
+                            </div>
+                            <div class="forecast-body">
+                                <p class="forecast-text">Moderate price increase expected. Growing demand from poultry industry driving prices up.</p>
+                                <div class="forecast-chart mini">
+                                    <canvas id="cornForecastChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Price Alerts -->
+                <div class="market-card">
+                    <h3>Price Alerts</h3>
+                    <p class="card-description">Get notified when crop prices reach your target levels</p>
+                    
+                    <form id="price-alert-form" class="alert-form">
+                        <div class="form-group">
+                            <label for="alert-commodity">Commodity:</label>
+                            <select id="alert-commodity" required>
+                                <option value="">Select Commodity</option>
+                                <option value="wheat">Wheat</option>
+                                <option value="rice">Rice</option>
+                                <option value="corn">Corn</option>
+                                <option value="cotton">Cotton</option>
+                                <option value="sugarcane">Sugarcane</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alert-condition">Condition:</label>
+                            <select id="alert-condition" required>
+                                <option value="above">Price Above</option>
+                                <option value="below">Price Below</option>
+                                <option value="change">Price Change (%)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alert-value">Value:</label>
+                            <input type="number" id="alert-value" min="0" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alert-notification">Notification Method:</label>
+                            <select id="alert-notification" required>
+                                <option value="app">App Notification</option>
+                                <option value="sms">SMS</option>
+                                <option value="both">Both App & SMS</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="primary-btn">Set Alert</button>
+                    </form>
+                    
+                    <div class="active-alerts">
+                        <h4>Active Alerts</h4>
+                        <div id="alerts-container">
+                            <div class="alert-item">
+                                <div class="alert-details">
+                                    <span class="alert-commodity wheat">Wheat</span>
+                                    <span class="alert-condition">above ₹2,200/quintal</span>
+                                </div>
+                                <button class="delete-alert"><i class="fas fa-trash"></i></button>
+                            </div>
+                            <div class="alert-item">
+                                <div class="alert-details">
+                                    <span class="alert-commodity rice">Rice</span>
+                                    <span class="alert-condition">below ₹1,800/quintal</span>
+                                </div>
+                                <button class="delete-alert"><i class="fas fa-trash"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Nearby Markets -->
+                <div class="market-card">
+                    <h3>Nearby Markets</h3>
+                    <div class="nearby-markets-container">
+                        <div class="map-container">
+                            <img src="/api/placeholder/500/300" alt="Market Locations Map" class="market-map">
+                        </div>
+                        <div class="market-list">
+                            <div class="market-item">
+                                <h4>Rajasthan Agricultural Market</h4>
+                                <p><i class="fas fa-map-marker-alt"></i> 3.2 km away</p>
+                                <p><i class="fas fa-wheat-alt"></i> Specialized in grains</p>
+                                <button class="secondary-btn">Get Directions</button>
+                            </div>
+                            <div class="market-item">
+                                <h4>Central Farmers Market</h4>
+                                <p><i class="fas fa-map-marker-alt"></i> 8.5 km away</p>
+                                <p><i class="fas fa-seedling"></i> All commodities</p>
+                                <button class="secondary-btn">Get Directions</button>
+                            </div>
+                            <div class="market-item">
+                                <h4>Rural Agricultural Yard</h4>
+                                <p><i class="fas fa-map-marker-alt"></i> 12.1 km away</p>
+                                <p><i class="fas fa-apple-alt"></i> Specialized in fruits</p>
+                                <button class="secondary-btn">Get Directions</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="market-prices.js"></script>
+</body>
+</html>

@@ -1,0 +1,2455 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>AgriSmart Assistant</title>
+        <link rel="stylesheet" href="Agri.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const username = localStorage.getItem('agrismart_username');
+                if (!username) {
+                    alert('Please log in first.');
+                    window.location.href = 'login.html';  // Redirect to login page
+                }
+            });
+        </script>
+        </head>
+    <body>
+        <div class="app-container">
+            <!-- Sidebar Navigation -->
+            <nav class="sidebar">
+                <div class="logo">
+                    <img src="AgriSmart Logo.png" alt="AgriSmart Logo">
+                    <h2>AgriSmart</h2>
+                </div>
+                <ul class="nav-links">
+                    <li class="active"><a href="#dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li><a href="#crop-management"><i class="fas fa-seedling"></i> Crop Management</a></li>
+                    <li><a href="#disease-detection"><i class="fas fa-microscope"></i> Disease Detection</a></li>
+                    <li><a href="Merket.html"><i class="fas fa-chart-line"></i> Market Price</a></li>
+                    <li><a href="#weather"><i class="fas fa-cloud-sun-rain"></i> Weather</a></li>
+                    <li><a href="#soil-health"><i class="fas fa-flask"></i> Soil Health</a></li>
+                    <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+                </ul>
+                <div class="offline-mode">
+                    <label class="switch">
+                        <input type="checkbox" id="offline-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                    <span>Offline Mode</span>
+                </div>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main class="main-content">
+                <!-- Header -->
+                <header>
+                    <div class="search-bar">
+                        <i class="fas fa-search"></i>
+                        <input type="text" placeholder="Search...">
+                    </div>
+                    <div class="language-selector">
+                        <select id="language">
+                            <option value="en">English</option>
+                            <option value="hi">हिन्दी</option>
+                            <option value="te">తెలుగు</option>
+                            <option value="ta">தமிழ்</option>
+                            <option value="pa">ਪੰਜਾਬੀ</option>
+                        </select>
+                    </div>
+                    <div class="user-profile">
+                        <span>Welcome, Farmer</span>
+                        <img src="User Profile.jpg" alt="User Profile">
+                    </div>
+                </header>
+
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="dashboard-section">
+                    <h2>Farm Dashboard</h2>
+                    <div class="quick-stats">
+                        <div class="stat-card">
+                            <i class="fas fa-temperature-high"></i>
+                            <div>
+                                <h3>28°C</h3>
+                                <p>Temperature</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-tint"></i>
+                            <div>
+                                <h3>65%</h3>
+                                <p>Humidity</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-cloud-rain"></i>
+                            <div>
+                                <h3>40%</h3>
+                                <p>Rain Chance</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <i class="fas fa-sun"></i>
+                            <div>
+                                <h3>8 hrs</h3>
+                                <p>Sunshine</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="dashboard-grid">
+                        
+                        <!-- Crop Health Monitor -->
+                        <div class="dashboard-card crop-health">
+                            <h3>Crop Health</h3>
+                            <div class="crop-status">
+                                <div class="crop">
+                                    <img src="C:\Users\Admin\OneDrive\Documents\Final\Wheat.jpg" alt="Wheat">
+                                    <div>
+                                        <h4>Wheat</h4>
+                                        <div class="progress-bar">
+                                            <div class="progress" style="width: 85%;"></div>
+                                        </div>
+                                        <span>Excellent</span>
+                                    </div>
+                                </div>
+                                <div class="crop">
+                                    <img src="C:\Users\Admin\OneDrive\Documents\Final\Rice.jpg" alt="Rice">
+                                    <div>
+                                        <h4>Rice</h4>
+                                        <div class="progress-bar">
+                                            <div class="progress" style="width: 70%;"></div>
+                                        </div>
+                                        <span>Good</span>
+                                    </div>
+                                </div>
+                                <div class="crop">
+                                    <img src="C:\Users\Admin\OneDrive\Documents\Final\Corn.jpg" alt="Corn">
+                                    <div>
+                                        <h4>Corn</h4>
+                                        <div class="progress-bar">
+                                            <div class="progress warning" style="width: 45%;"></div>
+                                        </div>
+                                        <span>Needs Attention</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Market Price Trends -->
+                        <section class="dashboard-section">
+                            <h3>Market Price Trends</h3>
+                            <div id="prices-container">
+                                <p>Loading market prices...</p>
+                            </div>
+                        </section>
+                        
+                        <div class="dashboard-card market-trends">
+                            <h3>Market Price Trends</h3>
+                            <div class="price-chart">
+                                <canvas id="priceChart"></canvas>
+                            </div>
+                            <div class="price-recommendations">
+                                <p><i class="fas fa-arrow-up"></i> Wheat prices expected to rise by 5% next week</p>
+                                <p><i class="fas fa-arrow-down"></i> Rice prices may drop in 2 weeks</p>
+                            </div>
+                        </div>
+
+                        <!-- Weather Forecast -->
+                        <div class="dashboard-card weather-forecast">
+                            <h3>5-Day Weather Forecast</h3>
+                            <div class="forecast-items">
+                                <div class="forecast-day">
+                                    <h4>Today</h4>
+                                    <i class="fas fa-sun"></i>
+                                    <p>28°C</p>
+                                </div>
+                                <div class="forecast-day">
+                                    <h4>Wed</h4>
+                                    <i class="fas fa-cloud-sun"></i>
+                                    <p>26°C</p>
+                                </div>
+                                <div class="forecast-day">
+                                    <h4>Thu</h4>
+                                    <i class="fas fa-cloud-rain"></i>
+                                    <p>24°C</p>
+                                </div>
+                                <div class="forecast-day">
+                                    <h4>Fri</h4>
+                                    <i class="fas fa-cloud-showers-heavy"></i>
+                                    <p>22°C</p>
+                                </div>
+                                <div class="forecast-day">
+                                    <h4>Sat</h4>
+                                    <i class="fas fa-cloud-sun"></i>
+                                    <p>25°C</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Assistant -->
+                        <div class="dashboard-card ai-assistant">
+                            <h3>AgriSmart Assistant</h3>
+                            <div class="chat-container">
+                                <div class="chat-messages">
+                                    <div class="message assistant">
+                                        <img src="AgriSmart Logo.png" alt="Assistant">
+                                        <div class="message-content">
+                                            <p>Hello! How can I help you with your farm today?</p>
+                                        </div>
+                                    </div>
+                                    <div class="message user">
+                                        <div class="message-content">
+                                            <p>My wheat crops have yellow spots on leaves</p>
+                                        </div>
+                                        <img src="User Profile.jpg" alt="User">
+                                    </div>
+                                    <div class="message assistant">
+                                        <img src="AgriSmart Logo.png" alt="Assistant">
+                                        <div class="message-content">
+                                            <p>It sounds like your wheat might have leaf rust. Consider uploading a photo for a more accurate diagnosis, or visit the Disease Detection section.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="chat-input">
+                                    <input type="text" placeholder="Ask anything...">
+                                    <button type="button" class="send-btn"><i class="fas fa-paper-plane"></i></button>
+                                    <button type="button" class="voice-btn"><i class="fas fa-microphone"></i></button>
+                                    <button type="button" class="camera-btn"><i class="fas fa-camera"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Irrigation Control -->
+                        <div class="dashboard-card irrigation-control">
+                            <h3>Irrigation Control</h3>
+                            <div class="irrigation-status">
+                                <div class="sensor-reading">
+                                    <i class="fas fa-tint"></i>
+                                    <div>
+                                        <h4>Soil Moisture</h4>
+                                        <p>28% - Low</p>
+                                    </div>
+                                </div>
+                                <div class="irrigation-controls">
+                                    <button class="primary-btn">Start Irrigation</button>
+                                    <div class="irrigation-schedule">
+                                        <p>Next scheduled: Today, 5:00 PM</p>
+                                        <a href="#" class="schedule-link">Adjust Schedule</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Pest Alerts -->
+                        <div class="dashboard-card pest-alerts">
+                            <h3>Pest & Disease Alerts</h3>
+                            <div class="alerts">
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <div>
+                                        <h4>Aphid Risk Increasing</h4>
+                                        <p>Detected in neighboring farms. Preventive measures recommended.</p>
+                                        <a href="#">View Solution</a>
+                                    </div>
+                                </div>
+                                <div class="alert alert-danger">
+                                    <i class="fas fa-radiation"></i>
+                                    <div>
+                                        <h4>Fungal Infection in Sector 3</h4>
+                                        <p>Immediate treatment required for corn crops.</p>
+                                        <a href="#">View Solution</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- Crop Management Section (Hidden by default) -->
+<section id="crop-management" class="crop-management-section">
+    <h2>Crop Management</h2>
+    
+    <!-- Tabs for Crop Management Features -->
+    <div class="management-tabs">
+        <button class="tab-btn active" data-tab="tracker">Progress Tracker</button>
+        <button class="tab-btn" data-tab="planner">Planting Planner</button>
+        <button class="tab-btn" data-tab="yield">Yield Estimator</button>
+        <button class="tab-btn" data-tab="rotation">Crop Rotation</button>
+    </div>
+    
+    <!-- Progress Tracker Tab (Existing Content Enhanced) -->
+    <div id="tracker" class="tab-content active">
+        <div class="crop-tracker">
+            <div class="crop-selection">
+                <h3>Crop Progress Tracker</h3>
+                <p>Enter planting date to track crop progress</p>
+                
+                <div class="crop-form">
+                    <div class="form-group">
+                        <label for="crop-type">Select Crop:</label>
+                        <select id="crop-type">
+                            <option value="">-- Select Crop --</option>
+                            <option value="wheat">Wheat</option>
+                            <option value="rice">Rice</option>
+                            <option value="corn">Corn</option>
+                            <option value="potato">Potato</option>
+                            <option value="cotton">Cotton</option>
+                            <option value="sugarcane">Sugarcane</option>
+                            <option value="soybean">Soybean</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="crop-variety">Variety:</label>
+                        <select id="crop-variety">
+                            <option value="">-- Select Variety --</option>
+                            <!-- Dynamic options based on crop selection -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="field-selection">Field/Plot:</label>
+                        <select id="field-selection">
+                            <option value="">-- Select Field --</option>
+                            <option value="field1">North Field (2.5 acres)</option>
+                            <option value="field2">South Field (3 acres)</option>
+                            <option value="field3">East Plot (1 acre)</option>
+                            <option value="field4">+ Add New Field</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="planting-date">Planting Date:</label>
+                        <input type="date" id="planting-date">
+                    </div>
+                    
+                    <button id="track-crop-btn" class="primary-btn">Track Progress</button>
+                </div>
+            </div>
+            
+            <div class="crop-progress-results">
+                <h3>Crop Growth Progress</h3>
+                
+                <div class="crop-info">
+                    <div class="crop-details">
+                        <h4 id="selected-crop">Wheat</h4>
+                        <p>Variety: <span id="crop-variety-display">HD-2967</span></p>
+                        <p>Field: <span id="field-display">North Field (2.5 acres)</span></p>
+                        <p>Planted on: <span id="planted-date">Feb 15, 2025</span></p>
+                        <p>Expected harvest: <span id="harvest-date">Jun 10, 2025</span></p>
+                        <p>Current growth stage: <span id="growth-stage">Heading</span></p>
+                    </div>
+                    
+                    <div class="growth-timeline">
+                        <div class="timeline-progress">
+                            <div class="growth-milestones">
+                                <span class="milestone completed">Germination</span>
+                                <span class="milestone completed">Tillering</span>
+                                <span class="milestone active">Heading</span>
+                                <span class="milestone">Flowering</span>
+                                <span class="milestone">Ripening</span>
+                            </div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div id="crop-progress" class="progress" style="width: 65%;"></div>
+                                </div>
+                                <div class="progress-labels">
+                                    <span>0%</span>
+                                    <span id="progress-percentage">65%</span>
+                                    <span>100%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="activity-recommendations">
+                    <div class="activity-header">
+                        <h4>Recommended Activities</h4>
+                        <button id="add-to-calendar" class="secondary-btn"><i class="fas fa-calendar-plus"></i> Add to Calendar</button>
+                    </div>
+                    <ul id="crop-activities">
+                        <li class="activity">
+                            <i class="fas fa-check-circle completed"></i>
+                            <div class="activity-details">
+                                <h5>Apply first nitrogen dose</h5>
+                                <p>Recommended: 30 days after planting - Completed</p>
+                            </div>
+                        </li>
+                        <li class="activity">
+                            <i class="fas fa-check-circle completed"></i>
+                            <div class="activity-details">
+                                <h5>Weed control</h5>
+                                <p>Recommended: 45 days after planting - Completed</p>
+                            </div>
+                        </li>
+                        <li class="activity">
+                            <i class="fas fa-exclamation-circle urgent"></i>
+                            <div class="activity-details">
+                                <h5>Apply second fertilizer treatment</h5>
+                                <p>Recommended: Current stage - Due now</p>
+                                <div class="activity-actions">
+                                    <button class="action-btn"><i class="fas fa-check"></i> Mark Complete</button>
+                                    <button class="action-btn"><i class="fas fa-bell"></i> Remind Me</button>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="activity">
+                            <i class="fas fa-clock upcoming"></i>
+                            <div class="activity-details">
+                                <h5>Disease monitoring</h5>
+                                <p>Recommended: In 10 days</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="weather-impact">
+                    <h4>Weather Impact Analysis</h4>
+                    <p><i class="fas fa-info-circle"></i> Based on current growth stage and weather forecast:</p>
+                    <div class="impact-cards">
+                        <div class="impact-card positive">
+                            <h5><i class="fas fa-sun"></i> Sunshine Forecast</h5>
+                            <p>Expected sunshine hours are optimal for heading stage.</p>
+                        </div>
+                        <div class="impact-card negative">
+                            <h5><i class="fas fa-tint"></i> Rain Alert</h5>
+                            <p>Heavy rain expected in 3 days might impact pollination.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Planting Planner Tab (New) -->
+    <div id="planner" class="tab-content">
+        <div class="planting-planner">
+            <h3>Seasonal Planting Planner</h3>
+            <p>Plan your planting schedule based on local climate data and crop requirements</p>
+            
+            <div class="planner-filters">
+                <div class="form-group">
+                    <label for="season-select">Season:</label>
+                    <select id="season-select">
+                        <option value="kharif">Kharif (Monsoon)</option>
+                        <option value="rabi">Rabi (Winter)</option>
+                        <option value="zaid">Zaid (Summer)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="soil-type">Soil Type:</label>
+                    <select id="soil-type">
+                        <option value="loamy">Loamy</option>
+                        <option value="clay">Clay</option>
+                        <option value="sandy">Sandy</option>
+                        <option value="silt">Silt</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="irrigation-availability">Irrigation:</label>
+                    <select id="irrigation-availability">
+                        <option value="full">Full access</option>
+                        <option value="limited">Limited access</option>
+                        <option value="rainfed">Rainfed only</option>
+                    </select>
+                </div>
+                <button id="generate-plan-btn" class="primary-btn">Generate Plan</button>
+            </div>
+            
+            <div class="planner-results">
+                <h4>Recommended Planting Schedule</h4>
+                <div class="planting-calendar">
+                    <div class="calendar-header">
+                        <div class="month">Apr</div>
+                        <div class="month">May</div>
+                        <div class="month">Jun</div>
+                        <div class="month">Jul</div>
+                        <div class="month">Aug</div>
+                        <div class="month">Sep</div>
+                    </div>
+                    <div class="crop-timeline">
+                        <div class="crop-row">
+                            <div class="crop-name">Rice (Basmati)</div>
+                            <div class="crop-schedule">
+                                <div class="planting-period" style="grid-column: 3 / 4;">Prepare</div>
+                                <div class="planting-period primary" style="grid-column: 4 / 7;">Growing Season</div>
+                            </div>
+                        </div>
+                        <div class="crop-row">
+                            <div class="crop-name">Soybean</div>
+                            <div class="crop-schedule">
+                                <div class="planting-period" style="grid-column: 3 / 4;">Prepare</div>
+                                <div class="planting-period primary" style="grid-column: 4 / 6;">Growing Season</div>
+                            </div>
+                        </div>
+                        <div class="crop-row">
+                            <div class="crop-name">Cotton</div>
+                            <div class="crop-schedule">
+                                <div class="planting-period" style="grid-column: 2 / 3;">Prepare</div>
+                                <div class="planting-period primary" style="grid-column: 3 / 7;">Growing Season</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="companion-planting">
+                    <h4>Companion Planting Suggestions</h4>
+                    <div class="companion-cards">
+                        <div class="companion-card">
+                            <div class="companion-crops">
+                                <div class="crop-icon"><i class="fas fa-seedling"></i> Rice</div>
+                                <div class="companion-symbol">+</div>
+                                <div class="crop-icon"><i class="fas fa-seedling"></i> Azolla</div>
+                            </div>
+                            <div class="companion-benefits">
+                                <p>Benefits: Natural nitrogen fixation, reduced fertilizer needs</p>
+                            </div>
+                        </div>
+                        <div class="companion-card">
+                            <div class="companion-crops">
+                                <div class="crop-icon"><i class="fas fa-seedling"></i> Cotton</div>
+                                <div class="companion-symbol">+</div>
+                                <div class="crop-icon"><i class="fas fa-seedling"></i> Marigold</div>
+                            </div>
+                            <div class="companion-benefits">
+                                <p>Benefits: Natural pest repellent, especially for nematodes</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Yield Estimator Tab (New) -->
+    <div id="yield" class="tab-content">
+        <div class="yield-estimator">
+            <h3>Crop Yield Estimator</h3>
+            <p>Predict potential yields based on crop data, land area, and growing conditions</p>
+            
+            <div class="yield-calculator">
+                <div class="calculator-form">
+                    <div class="form-group">
+                        <label for="yield-crop">Crop:</label>
+                        <select id="yield-crop">
+                            <option value="">-- Select Crop --</option>
+                            <option value="rice">Rice</option>
+                            <option value="wheat">Wheat</option>
+                            <option value="maize">Maize</option>
+                            <option value="potato">Potato</option>
+                            <option value="sugarcane">Sugarcane</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yield-variety">Variety:</label>
+                        <select id="yield-variety">
+                            <option value="">-- Select Variety --</option>
+                            <!-- Dynamic options based on crop -->
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yield-area">Area (Acres):</label>
+                        <input type="number" id="yield-area" min="0.1" step="0.1" value="1">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yield-soil-health">Soil Health:</label>
+                        <select id="yield-soil-health">
+                            <option value="excellent">Excellent</option>
+                            <option value="good" selected>Good</option>
+                            <option value="average">Average</option>
+                            <option value="poor">Poor</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yield-irrigation">Irrigation Type:</label>
+                        <select id="yield-irrigation">
+                            <option value="drip">Drip Irrigation</option>
+                            <option value="sprinkler">Sprinkler</option>
+                            <option value="flood" selected>Flood Irrigation</option>
+                            <option value="rainfed">Rainfed</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="yield-fertilizer">Fertilizer Application:</label>
+                        <select id="yield-fertilizer">
+                            <option value="high">High Input</option>
+                            <option value="recommended" selected>Recommended Dose</option>
+                            <option value="organic">Organic Only</option>
+                            <option value="low">Minimal Input</option>
+                        </select>
+                    </div>
+                    
+                    <button id="calculate-yield-btn" class="primary-btn">Calculate Yield</button>
+                </div>
+                
+                <div class="yield-results">
+                    <div class="yield-estimate">
+                        <h4>Estimated Yield</h4>
+                        <div class="yield-figures">
+                            <div class="yield-figure">
+                                <span class="yield-value">4.8</span>
+                                <span class="yield-unit">tons/acre</span>
+                            </div>
+                            <div class="yield-figure total">
+                                <span class="yield-value">4.8</span>
+                                <span class="yield-unit">total tons</span>
+                            </div>
+                        </div>
+                        <div class="yield-comparison">
+                            <p><i class="fas fa-arrow-up"></i> 12% above regional average</p>
+                        </div>
+                    </div>
+                    
+                    <div class="yield-factors">
+                        <h4>Yield Influencing Factors</h4>
+                        <div class="factor-bars">
+                            <div class="factor-bar">
+                                <span class="factor-label">Soil Quality</span>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 75%;"></div>
+                                    </div>
+                                </div>
+                                <span class="factor-value">75%</span>
+                            </div>
+                            <div class="factor-bar">
+                                <span class="factor-label">Irrigation</span>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 65%;"></div>
+                                    </div>
+                                </div>
+                                <span class="factor-value">65%</span>
+                            </div>
+                            <div class="factor-bar">
+                                <span class="factor-label">Fertilizer</span>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 80%;"></div>
+                                    </div>
+                                </div>
+                                <span class="factor-value">80%</span>
+                            </div>
+                            <div class="factor-bar">
+                                <span class="factor-label">Seed Quality</span>
+                                <div class="progress-container">
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 90%;"></div>
+                                    </div>
+                                </div>
+                                <span class="factor-value">90%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="optimization-tips">
+                        <h4>Yield Optimization Tips</h4>
+                        <ul class="tips-list">
+                            <li><i class="fas fa-lightbulb"></i> Consider shifting to drip irrigation to increase yield by up to 15%</li>
+                            <li><i class="fas fa-lightbulb"></i> Soil test indicates potential zinc deficiency. Adding zinc supplement could improve yields</li>
+                            <li><i class="fas fa-lightbulb"></i> Regional weather patterns suggest early planting would be beneficial this season</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Crop Rotation Planner Tab (New) -->
+    <div id="rotation" class="tab-content">
+        <div class="rotation-planner">
+            <h3>Crop Rotation Planner</h3>
+            <p>Plan sustainable crop rotations to improve soil health and reduce pest pressure</p>
+            
+            <div class="rotation-setup">
+                <div class="form-group">
+                    <label for="field-selector">Select Field:</label>
+                    <select id="field-selector">
+                        <option value="field1">North Field (2.5 acres)</option>
+                        <option value="field2">South Field (3 acres)</option>
+                        <option value="field3">East Plot (1 acre)</option>
+                    </select>
+                </div>
+                <div class="years-selector">
+                    <label>Planning Period:</label>
+                    <div class="year-buttons">
+                        <button class="year-btn active">2 Years</button>
+                        <button class="year-btn">3 Years</button>
+                        <button class="year-btn">4 Years</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="rotation-diagram">
+                <h4>Field Rotation Plan</h4>
+                <div class="rotation-cycles">
+                    <div class="rotation-cycle">
+                        <div class="cycle-header">
+                            <h5>Year 1</h5>
+                            <div class="season-tabs">
+                                <span class="season-tab active">Kharif</span>
+                                <span class="season-tab">Rabi</span>
+                                <span class="season-tab">Zaid</span>
+                            </div>
+                        </div>
+                        <div class="crop-selector">
+                            <select class="rotation-crop-select">
+                                <option value="rice">Rice</option>
+                                <option value="maize">Maize</option>
+                                <option value="soybean">Soybean</option>
+                                <option value="cotton">Cotton</option>
+                                <option value="other">Other...</option>
+                            </select>
+                            <div class="crop-benefits">
+                                <span class="benefit"><i class="fas fa-plus-circle"></i> Good nitrogen fixer</span>
+                                <span class="benefit"><i class="fas fa-plus-circle"></i> High market value</span>
+                                <span class="warning"><i class="fas fa-exclamation-circle"></i> Water intensive</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="rotation-arrow">
+                        <i class="fas fa-long-arrow-alt-right"></i>
+                    </div>
+                    
+                    <div class="rotation-cycle">
+                        <div class="cycle-header">
+                            <h5>Year 1</h5>
+                            <div class="season-tabs">
+                                <span class="season-tab">Kharif</span>
+                                <span class="season-tab active">Rabi</span>
+                                <span class="season-tab">Zaid</span>
+                            </div>
+                        </div>
+                        <div class="crop-selector">
+                            <select class="rotation-crop-select">
+                                <option value="wheat">Wheat</option>
+                                <option value="mustard">Mustard</option>
+                                <option value="potato">Potato</option>
+                                <option value="gram">Gram</option>
+                                <option value="other">Other...</option>
+                            </select>
+                            <div class="crop-benefits">
+                                <span class="benefit"><i class="fas fa-plus-circle"></i> Compatible after rice</span>
+                                <span class="benefit"><i class="fas fa-plus-circle"></i> Good market demand</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="rotation-arrow">
+                        <i class="fas fa-long-arrow-alt-right"></i>
+                    </div>
+                    
+                    <div class="rotation-cycle">
+                        <div class="cycle-header">
+                            <h5>Year 2</h5>
+                            <div class="season-tabs">
+                                <span class="season-tab active">Kharif</span>
+                                <span class="season-tab">Rabi</span>
+                                <span class="season-tab">Zaid</span>
+                            </div>
+                        </div>
+                        <div class="crop-selector">
+                            <select class="rotation-crop-select">
+                                <option value="maize">Maize</option>
+                                <option value="rice">Rice</option>
+                                <option value="pulses">Pulses</option>
+                                <option value="groundnut">Groundnut</option>
+                                <option value="other">Other...</option>
+                            </select>
+                            <div class="crop-benefits">
+                                <span class="benefit recommended"><i class="fas fa-star"></i> Recommended for soil health</span>
+                                <span class="benefit"><i class="fas fa-plus-circle"></i> Different nutrient profile from previous crops</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="rotation-benefits">
+                <h4>Rotation Benefits Analysis</h4>
+                <div class="benefit-cards">
+                    <div class="benefit-card">
+                        <i class="fas fa-bug-slash"></i>
+                        <h5>Pest Management</h5>
+                        <p>85% reduction in pest pressure compared to continuous cropping</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fas fa-seedling"></i>
+                        <h5>Soil Health</h5>
+                        <p>Projected 12% increase in organic matter over 2 years</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fas fa-rupee-sign"></i>
+                        <h5>Economic Impact</h5>
+                        <p>Estimated 18% higher net returns compared to monocropping</p>
+                    </div>
+                    <div class="benefit-card">
+                        <i class="fas fa-tint"></i>
+                        <h5>Water Efficiency</h5>
+                        <p>15% lower water requirement with this rotation sequence</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button id="save-rotation-btn" class="primary-btn">Save Rotation Plan</button>
+                <button id="export-rotation-btn" class="secondary-btn"><i class="fas fa-file-export"></i> Export as PDF</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+                <!-- Disease Detection Section (Hidden by default) -->
+                <section id="disease-detection" class="disease-detection-section hidden">
+                    <h2>Crop Disease Detection</h2>
+                    <div class="upload-container">
+                        <div class="upload-area">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <h3>Upload Image</h3>
+                            <p>Drag & drop an image or click to browse</p>
+                            <input type="file" id="image-upload" accept="image/*" hidden>
+                            <button class="upload-btn">Choose File</button>
+                        </div>
+                        <div class="camera-capture">
+                            <i class="fas fa-camera"></i>
+                            <h3>Take Photo</h3>
+                            <p>Use your device camera to capture an image</p>
+                            <button class="camera-btn">Open Camera</button>
+                        </div>
+                    </div>
+                    <div class="result-container hidden">
+                        <div class="result-header">
+                            <h3>Diagnosis Results</h3>
+                            <button class="new-scan-btn">New Scan</button>
+                        </div>
+                        <div class="result-content">
+                            <div class="result-image">
+                                <img src="/api/placeholder/300/200" alt="Uploaded crop image">
+                            </div>
+                            <div class="result-details">
+                                <h4>Wheat Leaf Rust (Puccinia triticina)</h4>
+                                <div class="confidence">
+                                    <span>Confidence: 92%</span>
+                                    <div class="progress-bar">
+                                        <div class="progress" style="width: 92%;"></div>
+                                    </div>
+                                </div>
+                                <div class="disease-info">
+                                    <h5>About the Disease</h5>
+                                    <p>Leaf rust is a fungal disease that affects wheat plants. It appears as orange-brown pustules on leaves and can reduce yield by up to 20% in severe cases.</p>
+                                    
+                                    <h5>Recommended Treatment</h5>
+                                    <ul>
+                                        <li>Apply fungicide containing propiconazole or tebuconazole</li>
+                                        <li>Ensure proper field drainage</li>
+                                        <li>Consider planting resistant varieties next season</li>
+                                    </ul>
+                                    
+                                    <h5>Prevention</h5>
+                                    <ul>
+                                        <li>Crop rotation with non-host plants</li>
+                                        <li>Remove volunteer wheat plants</li>
+                                        <li>Use certified disease-free seeds</li>
+                                    </ul>
+                                    
+                                    <button class="primary-btn">Get Product Recommendations</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section id="market-price">
+                <section>
+                    <section class="market-prices-section">
+                        <h2>Market Prices</h2>
+                        <p>Check current market prices for various crops across different markets</p>
+                        
+                        <!-- Filter Controls -->
+                        <div class="filter-container">
+                            <form id="filter-form">
+                                <div class="form-group">
+                                    <label for="crop-filter">Crop</label>
+                                    <select id="crop-filter">
+                                        <option value="all">All Crops</option>
+                                        <!-- Will be populated dynamically -->
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="market-filter">Market</label>
+                                    <select id="market-filter">
+                                        <option value="all">All Markets</option>
+                                        <!-- Will be populated dynamically -->
+                                    </select>
+                                </div>
+                                <div class="filter-actions">
+                                    <button type="submit" class="primary-btn">
+                                        <i class="fas fa-filter"></i> Apply Filters
+                                    </button>
+                                    <button type="reset" class="secondary-btn">
+                                        <i class="fas fa-redo"></i> Reset
+                                    </button>
+                                </div>
+                            </form>
+                            
+                            <div class="comparison-toggle">
+                                <input type="checkbox" id="compare-markets">
+                                <label for="compare-markets">Compare Markets</label>
+                            </div>
+                        </div>
+                        
+                        <!-- Loading Indicator -->
+                        <div id="loading-indicator" class="loading-indicator">
+                            <i class="fas fa-spinner"></i>
+                            <span>Loading market prices...</span>
+                        </div>
+                        
+                        <!-- Market Prices Table -->
+                        <table id="market-prices-table" class="market-prices-table hidden">
+                            <thead>
+                                <tr>
+                                    <th>Crop</th>
+                                    <th>Variety</th>
+                                    <th>Market</th>
+                                    <th>Price</th>
+                                    <th>Unit</th>
+                                    <th>Trend</th>
+                                    <th>Track</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Will be populated dynamically -->
+                            </tbody>
+                        </table>
+                        
+                        <!-- Price Comparison Chart (hidden by default) -->
+                        <div id="price-comparison-chart" class="hidden">
+                            <!-- Will be populated dynamically -->
+                        </div>
+                        
+                        <!-- Price Alert Panel (hidden by default) -->
+                        <div id="price-alert-panel" class="price-alert-panel hidden">
+                            <h3>Set Price Alert</h3>
+                            <form id="price-alert-form">
+                                <div class="form-group">
+                                    <label for="alert-crop">Crop</label>
+                                    <input type="text" id="alert-crop" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label for="alert-current-price">Current Price</label>
+                                    <input type="text" id="alert-current-price" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label for="alert-target-price">Target Price</label>
+                                    <input type="number" id="alert-target-price" required>
+                                </div>
+                                <div class="alert-options">
+                                    <div>
+                                        <input type="radio" id="alert-above" name="alert-type" value="above" checked>
+                                        <label for="alert-above">Alert when price rises above target</label>
+                                    </div>
+                                    <div>
+                                        <input type="radio" id="alert-below" name="alert-type" value="below">
+                                        <label for="alert-below">Alert when price falls below target</label>
+                                    </div>
+                                </div>
+                                <button type="submit" class="primary-btn">Set Alert</button>
+                                <button type="button" class="secondary-btn" onclick="document.getElementById('price-alert-panel').classList.add('hidden')">Cancel</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Historical Prices -->
+                        <div class="historical-prices">
+                            <h3>Historical Price Trends</h3>
+                            <div class="chart-placeholder">
+                                <div class="chart-img">
+                                    <img src="/api/placeholder/800/300" alt="Historical price chart">
+                                </div>
+                                <p>Chart showing price trends over last 12 months</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Data Export -->
+                        <div class="data-export">
+                            <button class="export-btn">
+                                <i class="fas fa-download"></i> Export Data
+                            </button>
+                        </div>
+                    </section>
+                </section>
+<!-- Soil Health Section -->
+<section id="soil-health" class="soil-health-section">
+    <h2>Soil Health Management</h2>
+    
+    <!-- Tabs for Soil Health Features -->
+    <div class="management-tabs">
+        <button class="tab-btn active" data-tab="soil-test">Soil Testing</button>
+        <button class="tab-btn" data-tab="soil-analytics">Soil Analytics</button>
+        <button class="tab-btn" data-tab="recommendations">Recommendations</button>
+        <button class="tab-btn" data-tab="soil-library">Soil Library</button>
+    </div>
+    
+    <!-- Soil Testing Tab -->
+    <div id="soil-test" class="tab-content active">
+        <div class="soil-testing">
+            <h3>Soil Test Results</h3>
+            <p>Upload test results or enter values manually to analyze your soil health</p>
+            
+            <div class="test-options">
+                <div class="test-option">
+                    <i class="fas fa-upload"></i>
+                    <h4>Upload Test Report</h4>
+                    <p>Upload your soil test lab report</p>
+                    <button class="secondary-btn">Upload Report</button>
+                </div>
+                <div class="test-option">
+                    <i class="fas fa-edit"></i>
+                    <h4>Manual Entry</h4>
+                    <p>Enter soil test values manually</p>
+                    <button class="secondary-btn">Enter Values</button>
+                </div>
+                <div class="test-option">
+                    <i class="fas fa-camera"></i>
+                    <h4>Soil Scanner</h4>
+                    <p>Connect with AgriSmart soil scanner</p>
+                    <button class="secondary-btn">Connect Device</button>
+                </div>
+            </div>
+            
+            <div class="manual-entry-form">
+                <h4>Enter Soil Test Values</h4>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="soil-ph">pH Level:</label>
+                        <input type="number" id="soil-ph" min="0" max="14" step="0.1" value="6.5">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="organic-matter">Organic Matter (%):</label>
+                        <input type="number" id="organic-matter" min="0" max="100" step="0.1" value="3.2">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="nitrogen">Nitrogen (kg/ha):</label>
+                        <input type="number" id="nitrogen" min="0" value="280">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phosphorus">Phosphorus (kg/ha):</label>
+                        <input type="number" id="phosphorus" min="0" value="45">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="potassium">Potassium (kg/ha):</label>
+                        <input type="number" id="potassium" min="0" value="210">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="sulfur">Sulfur (ppm):</label>
+                        <input type="number" id="sulfur" min="0" value="12">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="zinc">Zinc (ppm):</label>
+                        <input type="number" id="zinc" min="0" step="0.1" value="1.8">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="boron">Boron (ppm):</label>
+                        <input type="number" id="boron" min="0" step="0.1" value="0.5">
+                    </div>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="field-select">Field/Plot:</label>
+                    <select id="field-select">
+                        <option value="field1">North Field (2.5 acres)</option>
+                        <option value="field2">South Field (3 acres)</option>
+                        <option value="field3">East Plot (1 acre)</option>
+                        <option value="new">+ Add New Field</option>
+                    </select>
+                </div>
+                
+                <button id="analyze-soil-btn" class="primary-btn">Analyze Soil Health</button>
+            </div>
+            
+            <div class="test-results">
+                <div class="results-header">
+                    <h4>Test Results for North Field</h4>
+                    <div class="results-actions">
+                        <button class="action-btn"><i class="fas fa-history"></i> History</button>
+                        <button class="action-btn"><i class="fas fa-file-export"></i> Export</button>
+                        <button class="action-btn"><i class="fas fa-print"></i> Print</button>
+                    </div>
+                </div>
+                
+                <div class="soil-health-index">
+                    <div class="health-gauge">
+                        <svg viewBox="0 0 120 120" class="gauge">
+                            <circle cx="60" cy="60" r="50" class="gauge-background" />
+                            <path d="M60,60 L60,10 A50,50 0 0,1 101.5,78.5 Z" class="gauge-value" />
+                            <text x="60" y="65" class="gauge-text">76</text>
+                            <text x="60" y="80" class="gauge-label">Soil Health</text>
+                        </svg>
+                    </div>
+                    <div class="health-summary">
+                        <h5>Summary</h5>
+                        <p>Your soil is in <strong>good condition</strong> with moderate fertility. Some micronutrient deficiencies detected.</p>
+                    </div>
+                </div>
+                
+                <div class="nutrient-levels">
+                    <h4>Nutrient Levels</h4>
+                    <div class="nutrient-bars">
+                        <div class="nutrient-bar">
+                            <span class="nutrient-name">pH</span>
+                            <div class="level-bar-container">
+                                <div class="level-markers">
+                                    <span class="marker low">Acidic</span>
+                                    <span class="marker optimal">Optimal</span>
+                                    <span class="marker high">Alkaline</span>
+                                </div>
+                                <div class="level-bar">
+                                    <div class="level-indicator" style="left: 45%;"></div>
+                                </div>
+                            </div>
+                            <span class="nutrient-value">6.5</span>
+                        </div>
+                        
+                        <div class="nutrient-bar">
+                            <span class="nutrient-name">Nitrogen</span>
+                            <div class="level-bar-container">
+                                <div class="level-markers">
+                                    <span class="marker low">Low</span>
+                                    <span class="marker optimal">Optimal</span>
+                                    <span class="marker high">High</span>
+                                </div>
+                                <div class="level-bar">
+                                    <div class="level-indicator" style="left: 65%;"></div>
+                                </div>
+                            </div>
+                            <span class="nutrient-value">280 kg/ha</span>
+                        </div>
+                        
+                        <div class="nutrient-bar">
+                            <span class="nutrient-name">Phosphorus</span>
+                            <div class="level-bar-container">
+                                <div class="level-markers">
+                                    <span class="marker low">Low</span>
+                                    <span class="marker optimal">Optimal</span>
+                                    <span class="marker high">High</span>
+                                </div>
+                                <div class="level-bar">
+                                    <div class="level-indicator warning" style="left: 30%;"></div>
+                                </div>
+                            </div>
+                            <span class="nutrient-value">45 kg/ha</span>
+                        </div>
+                        
+                        <div class="nutrient-bar">
+                            <span class="nutrient-name">Potassium</span>
+                            <div class="level-bar-container">
+                                <div class="level-markers">
+                                    <span class="marker low">Low</span>
+                                    <span class="marker optimal">Optimal</span>
+                                    <span class="marker high">High</span>
+                                </div>
+                                <div class="level-bar">
+                                    <div class="level-indicator" style="left: 60%;"></div>
+                                </div>
+                            </div>
+                            <span class="nutrient-value">210 kg/ha</span>
+                        </div>
+                        
+                        <div class="nutrient-bar">
+                            <span class="nutrient-name">Zinc</span>
+                            <div class="level-bar-container">
+                                <div class="level-markers">
+                                    <span class="marker low">Low</span>
+                                    <span class="marker optimal">Optimal</span>
+                                    <span class="marker high">High</span>
+                                </div>
+                                <div class="level-bar">
+                                    <div class="level-indicator warning" style="left: 25%;"></div>
+                                </div>
+                            </div>
+                            <span class="nutrient-value">1.8 ppm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Soil Analytics Tab -->
+    <div id="soil-analytics" class="tab-content">
+        <div class="soil-analytics">
+            <h3>Soil Health Analytics</h3>
+            <p>Analyze soil health trends and compare with regional benchmarks</p>
+            
+            <div class="analytics-filters">
+                <div class="form-group">
+                    <label for="field-filter">Field:</label>
+                    <select id="field-filter">
+                        <option value="all">All Fields</option>
+                        <option value="field1">North Field</option>
+                        <option value="field2">South Field</option>
+                        <option value="field3">East Plot</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="parameter-filter">Parameter:</label>
+                    <select id="parameter-filter">
+                        <option value="all">All Parameters</option>
+                        <option value="ph">pH Level</option>
+                        <option value="organic">Organic Matter</option>
+                        <option value="npk">NPK</option>
+                        <option value="micro">Micronutrients</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="time-filter">Time Period:</label>
+                    <select id="time-filter">
+                        <option value="1y">1 Year</option>
+                        <option value="2y">2 Years</option>
+                        <option value="5y">5 Years</option>
+                        <option value="all">All Time</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="analytics-charts">
+                <div class="chart-card">
+                    <h4>Soil Nutrient Trends</h4>
+                    <div class="chart-container">
+                        <canvas id="nutrientChart"></canvas>
+                    </div>
+                    <div class="chart-insights">
+                        <p><i class="fas fa-info-circle"></i> Phosphorus levels have decreased by 12% over the past year.</p>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h4>pH Balance History</h4>
+                    <div class="chart-container">
+                        <canvas id="phChart"></canvas>
+                    </div>
+                    <div class="chart-insights">
+                        <p><i class="fas fa-info-circle"></i> Your soil pH has remained stable in the optimal range.</p>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h4>Regional Comparison</h4>
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                    <div class="chart-insights">
+                        <p><i class="fas fa-trophy"></i> Your soil organic matter is 15% higher than the regional average.</p>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <h4>Soil Health Score Trend</h4>
+                    <div class="chart-container">
+                        <canvas id="scoreChart"></canvas>
+                    </div>
+                    <div class="chart-insights">
+                        <p><i class="fas fa-arrow-up"></i> Your soil health score has improved by 8 points since last season.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recommendations Tab -->
+    <div id="recommendations" class="tab-content">
+        <div class="soil-recommendations">
+            <h3>Personalized Recommendations</h3>
+            <p>Custom soil management recommendations based on your test results</p>
+            
+            <div class="recommendation-filters">
+                <div class="form-group">
+                    <label for="rec-field">Field:</label>
+                    <select id="rec-field">
+                        <option value="field1">North Field</option>
+                        <option value="field2">South Field</option>
+                        <option value="field3">East Plot</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="planned-crop">Planned Crop:</label>
+                    <select id="planned-crop">
+                        <option value="wheat">Wheat</option>
+                        <option value="rice">Rice</option>
+                        <option value="maize">Maize</option>
+                        <option value="soybean">Soybean</option>
+                        <option value="other">Other...</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="recommendation-cards">
+                <div class="rec-card">
+                    <div class="rec-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <div class="rec-content">
+                        <h4>Fertilizer Recommendation</h4>
+                        <div class="rec-details">
+                            <p>Based on your soil test and planned crop (Wheat):</p>
+                            <ul>
+                                <li>Nitrogen: 120 kg/ha (split application)</li>
+                                <li>Phosphorus: 60 kg/ha (pre-planting)</li>
+                                <li>Potassium: 40 kg/ha (pre-planting)</li>
+                                <li>Zinc: 25 kg/ha zinc sulfate</li>
+                            </ul>
+                            <div class="rec-options">
+                                <button class="action-btn"><i class="fas fa-shopping-cart"></i> Find Products</button>
+                                <button class="action-btn"><i class="fas fa-file-alt"></i> Detailed Guide</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="rec-card">
+                    <div class="rec-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="rec-content">
+                        <h4>Soil Amendment Recommendation</h4>
+                        <div class="rec-details">
+                            <p>To improve overall soil structure and health:</p>
+                            <ul>
+                                <li>Add 5 tons/ha of well-decomposed farmyard manure</li>
+                                <li>Consider green manuring with Sesbania or Sunhemp</li>
+                                <li>Apply 500 kg/ha of gypsum to improve soil structure</li>
+                                <li>Incorporate crop residues to increase organic matter</li>
+                            </ul>
+                            <div class="rec-options">
+                                <button class="action-btn"><i class="fas fa-book"></i> Learn More</button>
+                                <button class="action-btn"><i class="fas fa-calendar-alt"></i> Schedule</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="rec-card">
+                    <div class="rec-icon">
+                        <i class="fas fa-tint"></i>
+                    </div>
+                    <div class="rec-content">
+                        <h4>pH Management</h4>
+                        <div class="rec-details">
+                            <p>Your soil pH (6.5) is within optimal range for wheat. Maintain with these practices:</p>
+                            <ul>
+                                <li>Regular monitoring every growing season</li>
+                                <li>Maintain organic matter content</li>
+                                <li>Avoid excessive use of acidifying fertilizers</li>
+                            </ul>
+                            <div class="rec-options">
+                                <button class="action-btn"><i class="fas fa-info-circle"></i> pH Guide</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="rec-card">
+                    <div class="rec-icon priority">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <div class="rec-content">
+                        <h4>Priority Actions</h4>
+                        <div class="rec-details">
+                            <p>Address these key issues for immediate improvement:</p>
+                            <ul>
+                                <li><strong>Phosphorus Deficiency:</strong> Apply recommended phosphorus fertilizer</li>
+                                <li><strong>Zinc Deficiency:</strong> Add zinc sulfate before planting</li>
+                                <li><strong>Organic Matter:</strong> Incorporate organic materials to reach optimal levels</li>
+                            </ul>
+                            <div class="rec-options">
+                                <button class="action-btn"><i class="fas fa-check-circle"></i> Mark Complete</button>
+                                <button class="action-btn"><i class="fas fa-bell"></i> Set Reminder</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="seasonal-plan">
+                <h4>Seasonal Soil Management Plan</h4>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h5>Pre-Planting (2 weeks before)</h5>
+                            <ul>
+                                <li>Apply base fertilizers (P & K)</li>
+                                <li>Add organic amendments</li>
+                                <li>Apply zinc sulfate</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h5>At Planting</h5>
+                            <ul>
+                                <li>Apply starter N fertilizer (30%)</li>
+                                <li>Ensure proper soil moisture</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h5>Early Growth (30 days)</h5>
+                            <ul>
+                                <li>First N topdressing (40%)</li>
+                                <li>Soil moisture monitoring</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h5>Mid-Season (60 days)</h5>
+                            <ul>
+                                <li>Final N application (30%)</li>
+                                <li>Foliar micronutrient spray if needed</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <h5>Post-Harvest</h5>
+                            <ul>
+                                <li>Soil testing for next season</li>
+                                <li>Incorporate crop residues</li>
+                                <li>Plan cover crops if applicable</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="plan-actions">
+                    <button class="primary-btn">Save to Calendar</button>
+                    <button class="secondary-btn">Export Plan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Soil Library Tab -->
+    <div id="soil-library" class="tab-content">
+        <div class="soil-library">
+            <h3>Soil Knowledge Library</h3>
+            <p>Educational resources and guides for better soil management</p>
+            
+            <div class="library-search">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search soil topics...">
+                </div>
+                <div class="topic-filters">
+                    <button class="topic-btn active">All</button>
+                    <button class="topic-btn">Fertility</button>
+                    <button class="topic-btn">Conservation</button>
+                    <button class="topic-btn">Amendments</button>
+                    <button class="topic-btn">Testing</button>
+                </div>
+            </div>
+            
+            <div class="library-resources">
+                <div class="resource-cards">
+                    <div class="resource-card">
+                        <div class="resource-thumbnail">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <div class="resource-content">
+                            <h4>Soil Testing Methods</h4>
+                            <p>Learn proper techniques for collecting soil samples and understanding test results</p>
+                            <div class="resource-meta">
+                                <span><i class="fas fa-clock"></i> 15 min</span>
+                                <span><i class="fas fa-eye"></i> 1.2K views</span>
+                                <span class="resource-type video">Video</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card">
+                        <div class="resource-thumbnail">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div class="resource-content">
+                            <h4>Complete Guide to Organic Soil Amendments</h4>
+                            <p>Comprehensive guide on using compost, manure, and green manures</p>
+                            <div class="resource-meta">
+                                <span><i class="fas fa-file"></i> 28 pages</span>
+                                <span><i class="fas fa-download"></i> 856</span>
+                                <span class="resource-type pdf">PDF</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card">
+                        <div class="resource-thumbnail">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="resource-content">
+                            <h4>Understanding NPK Ratios</h4>
+                            <p>How to interpret fertilizer labels and apply the right nutrients for your crops</p>
+                            <div class="resource-meta">
+                                <span><i class="fas fa-book-open"></i> 8 min read</span>
+                                <span><i class="fas fa-star"></i> 4.8/5</span>
+                                <span class="resource-type article">Article</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card">
+                        <div class="resource-thumbnail">
+                            <i class="fas fa-laptop"></i>
+                        </div>
+                        <div class="resource-content">
+                            <h4>Soil Health Assessment Tools</h4>
+                            <p>Interactive course on using various tools to assess soil health in the field</p>
+                            <div class="resource-meta">
+                                <span><i class="fas fa-clock"></i> 3 modules</span>
+                                <span><i class="fas fa-certificate"></i> Certificate</span>
+                                <span class="resource-type course">Course</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card">
+                        <div class="resource-thumbnail">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                        <div class="resource-content">
+                            <h4>Fertilizer Calculator</h4>
+                            <p>Interactive tool to calculate exact fertilizer amounts based on soil test results</p>
+                            <div class="resource-meta">
+                                <span><i class="fas fa-tools"></i> Tool</span>
+                                <span><i class="fas fa-star"></i> 4.9/5</span>
+                                <span class="resource-type tool">Tool</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="resource-card">
+                        <div class="resource-thumbnail">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="resource-content">
+                            <h4>Upcoming Soil Health Workshop</h4>
+                            <p>Register for our virtual workshop on advanced soil management techniques</p>
+                            <div class="resource-meta">
+                                <span><i class="fas fa-calendar"></i> Mar 25, 2025</span>
+                                <span><i class="fas fa-users"></i> 50 seats</span>
+                                <span class="resource-type event">Event</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="soil-experts">
+                    <h4>Connect with Soil Experts</h4>
+                    <div class="expert-cards">
+                        <div class="expert-card">
+                            <img src="/api/placeholder/60/60" alt="Expert profile" class="expert-photo">
+                            <div class="expert-info">
+                                <h5>Dr. Raman Sharma</h5>
+                                <p>Soil Scientist, Agricultural University</p>
+                                <button class="action-btn small"><i class="fas fa-comment"></i> Chat</button>
+                            </div>
+                        </div>
+                        <div class="expert-card">
+                            <img src="/api/placeholder/60/60" alt="Expert profile" class="expert-photo">
+                            <div class="expert-info">
+                                <h5>Priya Verma</h5>
+                                <p>Organic Farming Specialist</p>
+                                <button class="action-btn small"><i class="fas fa-comment"></i> Chat</button>
+                            </div>
+                        </div>
+                        <div class="expert-card">
+                            <img src="/api/placeholder/60/60" alt="Expert profile" class="expert-photo">
+                            <div class="expert-info">
+                                <h5>Rajesh Kumar</h5>
+                                <p>Extension Officer, Dept. of Agriculture</p>
+                                <button class="action-btn small"><i class="fas fa-comment"></i> Chat</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="community-insights">
+                    <h4>Community Soil Insights</h4>
+                    <div class="community-posts">
+                        <div class="community-post">
+                            <div class="post-header">
+                                <img src="/api/placeholder/40/40" alt="User" class="post-user-img">
+                                <div class="post-meta">
+                                    <h5>Farmer Mahesh</h5>
+                                    <span>2 days ago</span>
+                                </div>
+                            </div>
+                            <p class="post-content">Using vermicompost increased my soil organic matter by 15% in just one season! Here's my method...</p>
+                            <div class="post-actions">
+                                <button class="post-action"><i class="fas fa-thumbs-up"></i> 24</button>
+                                <button class="post-action"><i class="fas fa-comment"></i> 8</button>
+                                <button class="post-action"><i class="fas fa-share"></i></button>
+                            </div>
+                        </div>
+                        <div class="community-post">
+                            <div class="post-header">
+                                <img src="/api/placeholder/40/40" alt="User" class="post-user-img">
+                                <div class="post-meta">
+                                    <h5>Sunita Devi</h5>
+                                    <span>1 week ago</span>
+                                </div>
+                            </div>
+                            <p class="post-content">Question: Has anyone used biochar in clay soils? What were your results?</p>
+                            <div class="post-actions">
+                                <button class="post-action"><i class="fas fa-thumbs-up"></i> 16</button>
+                                <button class="post-action"><i class="fas fa-comment"></i> 12</button>
+                                <button class="post-action"><i class="fas fa-share"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="secondary-btn full-width"><i class="fas fa-users"></i> Join Soil Health Community</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section> 
+
+<!-- Weather Section -->
+<section id="weather" class="weather-section">
+    <h2>Weather Forecasts & Analytics</h2>
+    
+    <div class="weather-container">
+        <!-- Weather Header and Controls -->
+        <div class="weather-header">
+            <div class="location-selector">
+                <i class="fas fa-map-marker-alt"></i>
+                <select id="farm-location">
+                    <option value="current">Current Farm Location</option>
+                    <option value="north-field">North Field</option>
+                    <option value="south-field">South Field</option>
+                    <option value="east-plot">East Plot</option>
+                    <option value="custom">+ Add Custom Location</option>
+                </select>
+            </div>
+            
+            <div class="view-controls">
+                <button class="view-btn active" data-view="forecast"><i class="fas fa-cloud-sun-rain"></i> Forecast</button>
+                <button class="view-btn" data-view="historical"><i class="fas fa-history"></i> Historical</button>
+                <button class="view-btn" data-view="alerts"><i class="fas fa-exclamation-triangle"></i> Alerts</button>
+                <button class="view-btn" data-view="analysis"><i class="fas fa-chart-line"></i> Analytics</button>
+            </div>
+        </div>
+        
+        <!-- Current Weather Overview -->
+        <div class="current-weather">
+            <div class="weather-now">
+                <div class="weather-icon">
+                    <i class="fas fa-sun"></i>
+                </div>
+                <div class="weather-details">
+                    <h3>28°C</h3>
+                    <p class="weather-desc">Sunny</p>
+                    <p class="location-time">Your Farm, Tuesday 11:30 AM</p>
+                </div>
+            </div>
+            <div class="current-conditions">
+                <div class="condition">
+                    <i class="fas fa-wind"></i>
+                    <div>
+                        <p class="condition-value">12 km/h</p>
+                        <p class="condition-label">Wind</p>
+                    </div>
+                </div>
+                <div class="condition">
+                    <i class="fas fa-tint"></i>
+                    <div>
+                        <p class="condition-value">65%</p>
+                        <p class="condition-label">Humidity</p>
+                    </div>
+                </div>
+                <div class="condition">
+                    <i class="fas fa-cloud-rain"></i>
+                    <div>
+                        <p class="condition-value">10%</p>
+                        <p class="condition-label">Chance of Rain</p>
+                    </div>
+                </div>
+                <div class="condition">
+                    <i class="fas fa-temperature-high"></i>
+                    <div>
+                        <p class="condition-value">32°C / 24°C</p>
+                        <p class="condition-label">High / Low</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Weather Content Tabs -->
+        <div class="weather-content">
+            <!-- Forecast View -->
+            <div id="forecast-view" class="weather-view active">
+                <div class="forecast-options">
+                    <div class="forecast-toggle">
+                        <button class="toggle-btn active" data-forecast="daily">Daily</button>
+                        <button class="toggle-btn" data-forecast="hourly">Hourly</button>
+                    </div>
+                    <div class="forecast-period">
+                        <select id="forecast-days">
+                            <option value="7">7 Days</option>
+                            <option value="14">14 Days</option>
+                            <option value="30">30 Days (Premium)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- Daily Forecast -->
+                <div id="daily-forecast" class="forecast-display">
+                    <div class="forecast-scroll">
+                        <div class="day-forecast">
+                            <h4>Today</h4>
+                            <div class="day-icon"><i class="fas fa-sun"></i></div>
+                            <p class="day-temp">32°C / 24°C</p>
+                            <p class="day-desc">Sunny</p>
+                            <div class="day-detail">
+                                <span><i class="fas fa-tint"></i> 10%</span>
+                                <span><i class="fas fa-wind"></i> 12km/h</span>
+                            </div>
+                        </div>
+                        <div class="day-forecast">
+                            <h4>Wed</h4>
+                            <div class="day-icon"><i class="fas fa-cloud-sun"></i></div>
+                            <p class="day-temp">30°C / 23°C</p>
+                            <p class="day-desc">Partly Cloudy</p>
+                            <div class="day-detail">
+                                <span><i class="fas fa-tint"></i> 20%</span>
+                                <span><i class="fas fa-wind"></i> 10km/h</span>
+                            </div>
+                        </div>
+                        <div class="day-forecast">
+                            <h4>Thu</h4>
+                            <div class="day-icon"><i class="fas fa-cloud-rain"></i></div>
+                            <p class="day-temp">28°C / 22°C</p>
+                            <p class="day-desc">Light Rain</p>
+                            <div class="day-detail">
+                                <span><i class="fas fa-tint"></i> 70%</span>
+                                <span><i class="fas fa-wind"></i> 15km/h</span>
+                            </div>
+                        </div>
+                        <div class="day-forecast">
+                            <h4>Fri</h4>
+                            <div class="day-icon"><i class="fas fa-cloud-showers-heavy"></i></div>
+                            <p class="day-temp">26°C / 21°C</p>
+                            <p class="day-desc">Heavy Rain</p>
+                            <div class="day-detail">
+                                <span><i class="fas fa-tint"></i> 90%</span>
+                                <span><i class="fas fa-wind"></i> 20km/h</span>
+                            </div>
+                        </div>
+                        <div class="day-forecast">
+                            <h4>Sat</h4>
+                            <div class="day-icon"><i class="fas fa-cloud-sun-rain"></i></div>
+                            <p class="day-temp">27°C / 22°C</p>
+                            <p class="day-desc">Scattered Showers</p>
+                            <div class="day-detail">
+                                <span><i class="fas fa-tint"></i> 50%</span>
+                                <span><i class="fas fa-wind"></i> 14km/h</span>
+                            </div>
+                        </div>
+                        <div class="day-forecast">
+                            <h4>Sun</h4>
+                            <div class="day-icon"><i class="fas fa-cloud-sun"></i></div>
+                            <p class="day-temp">29°C / 23°C</p>
+                            <p class="day-desc">Partly Cloudy</p>
+                            <div class="day-detail">
+                                <span><i class="fas fa-tint"></i> 30%</span>
+                                <span><i class="fas fa-wind"></i> 12km/h</span>
+                            </div>
+                        </div>
+                        <div class="day-forecast">
+                            <h4>Mon</h4>
+                            <div class="day-icon"><i class="fas fa-sun"></i></div>
+                            <p class="day-temp">31°C / 24°C</p>
+                            <p class="day-desc">Sunny</p>
+                            <div class="day-detail">
+                                <span><i class="fas fa-tint"></i> 10%</span>
+                                <span><i class="fas fa-wind"></i> 8km/h</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Hourly Forecast (Hidden by default) -->
+                <div id="hourly-forecast" class="forecast-display hidden">
+                    <div class="hourly-chart">
+                        <canvas id="hourlyTempChart"></canvas>
+                    </div>
+                    <div class="hourly-details">
+                        <table class="hourly-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Temp</th>
+                                    <th>Condition</th>
+                                    <th>Rain</th>
+                                    <th>Wind</th>
+                                    <th>Humidity</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>12 PM</td>
+                                    <td>29°C</td>
+                                    <td><i class="fas fa-sun"></i> Sunny</td>
+                                    <td>5%</td>
+                                    <td>12 km/h</td>
+                                    <td>60%</td>
+                                </tr>
+                                <tr>
+                                    <td>1 PM</td>
+                                    <td>30°C</td>
+                                    <td><i class="fas fa-sun"></i> Sunny</td>
+                                    <td>5%</td>
+                                    <td>13 km/h</td>
+                                    <td>58%</td>
+                                </tr>
+                                <tr>
+                                    <td>2 PM</td>
+                                    <td>31°C</td>
+                                    <td><i class="fas fa-sun"></i> Sunny</td>
+                                    <td>5%</td>
+                                    <td>14 km/h</td>
+                                    <td>55%</td>
+                                </tr>
+                                <tr>
+                                    <td>3 PM</td>
+                                    <td>32°C</td>
+                                    <td><i class="fas fa-sun"></i> Sunny</td>
+                                    <td>10%</td>
+                                    <td>12 km/h</td>
+                                    <td>54%</td>
+                                </tr>
+                                <tr>
+                                    <td>4 PM</td>
+                                    <td>31°C</td>
+                                    <td><i class="fas fa-sun"></i> Sunny</td>
+                                    <td>10%</td>
+                                    <td>10 km/h</td>
+                                    <td>56%</td>
+                                </tr>
+                                <tr>
+                                    <td>5 PM</td>
+                                    <td>30°C</td>
+                                    <td><i class="fas fa-cloud-sun"></i> Partly Cloudy</td>
+                                    <td>15%</td>
+                                    <td>8 km/h</td>
+                                    <td>60%</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <!-- Crop-Specific Weather Impact -->
+                <div class="crop-weather-impact">
+                    <h3>Weather Impact on Your Crops</h3>
+                    <div class="impact-cards">
+                        <div class="impact-card">
+                            <div class="impact-header">
+                                <img src="Wheat.jpg" alt="Wheat">
+                                <h4>Wheat</h4>
+                            </div>
+                            <div class="impact-details">
+                                <div class="impact-rating positive">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span>Favorable</span>
+                                </div>
+                                <p>Current temperatures are optimal for wheat at heading stage.</p>
+                                <div class="impact-alert">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    <p>Heavy rain forecast on Thursday may impact pollination. Consider preventive measures.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="impact-card">
+                            <div class="impact-header">
+                                <img src="Rice.jpg" alt="Rice">
+                                <h4>Rice</h4>
+                            </div>
+                            <div class="impact-details">
+                                <div class="impact-rating neutral">
+                                    <i class="fas fa-minus-circle"></i>
+                                    <span>Neutral</span>
+                                </div>
+                                <p>Current conditions are adequate for rice growth.</p>
+                                <div class="impact-opportunity">
+                                    <i class="fas fa-lightbulb"></i>
+                                    <p>Upcoming rainfall will reduce irrigation needs. Adjust your water schedule.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="impact-card">
+                            <div class="impact-header">
+                                <img src="Corn.jpg" alt="Corn">
+                                <h4>Corn</h4>
+                            </div>
+                            <div class="impact-details">
+                                <div class="impact-rating negative">
+                                    <i class="fas fa-times-circle"></i>
+                                    <span>Risk</span>
+                                </div>
+                                <p>High temperatures combined with low soil moisture could stress corn plants.</p>
+                                <div class="impact-recommendation">
+                                    <i class="fas fa-hand-holding-water"></i>
+                                    <p>Recommended: Increase irrigation for next 2 days before rainfall arrives.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Historical Weather View (Hidden by default) -->
+            <div id="historical-view" class="weather-view hidden">
+                <div class="historical-controls">
+                    <div class="period-selector">
+                        <label for="history-period">Select Period:</label>
+                        <select id="history-period">
+                            <option value="week">Past Week</option>
+                            <option value="month" selected>Past Month</option>
+                            <option value="season">Past Season</option>
+                            <option value="year">Past Year</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                    </div>
+                    <div class="parameter-selector">
+                        <label for="weather-parameter">Parameter:</label>
+                        <select id="weather-parameter">
+                            <option value="temperature">Temperature</option>
+                            <option value="precipitation">Precipitation</option>
+                            <option value="humidity">Humidity</option>
+                            <option value="wind">Wind Speed</option>
+                            <option value="sunshine">Sunshine Hours</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="historical-chart">
+                    <canvas id="historicalWeatherChart"></canvas>
+                </div>
+                
+                <div class="historical-comparison">
+                    <h3>Comparison with Historical Averages</h3>
+                    <div class="comparison-stats">
+                        <div class="stat">
+                            <h4>Average Temperature</h4>
+                            <div class="comparison-value">
+                                <span class="current-value">27.5°C</span>
+                                <span class="comparison-arrow up"><i class="fas fa-arrow-up"></i></span>
+                                <span class="historical-value">25.8°C</span>
+                                <span class="difference">(+1.7°C)</span>
+                            </div>
+                            <p>Compared to 10-year average</p>
+                        </div>
+                        <div class="stat">
+                            <h4>Total Rainfall</h4>
+                            <div class="comparison-value">
+                                <span class="current-value">85mm</span>
+                                <span class="comparison-arrow down"><i class="fas fa-arrow-down"></i></span>
+                                <span class="historical-value">110mm</span>
+                                <span class="difference">(-25mm)</span>
+                            </div>
+                            <p>Compared to 10-year average</p>
+                        </div>
+                        <div class="stat">
+                            <h4>Growing Degree Days</h4>
+                            <div class="comparison-value">
+                                <span class="current-value">342</span>
+                                <span class="comparison-arrow up"><i class="fas fa-arrow-up"></i></span>
+                                <span class="historical-value">315</span>
+                                <span class="difference">(+27)</span>
+                            </div>
+                            <p>Compared to 10-year average</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Weather Alerts View (Hidden by default) -->
+            <div id="alerts-view" class="weather-view hidden">
+                <div class="alerts-header">
+                    <h3>Weather Alerts & Notifications</h3>
+                    <div class="alerts-controls">
+                        <button class="primary-btn"><i class="fas fa-cog"></i> Configure Alerts</button>
+                    </div>
+                </div>
+                
+                <div class="active-alerts">
+                    <div class="alert-card high">
+                        <div class="alert-icon">
+                            <i class="fas fa-exclamation-circle"></i>
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-header">
+                                <h4>Heavy Rainfall Alert</h4>
+                                <span class="alert-priority">High Priority</span>
+                            </div>
+                            <p>Heavy rainfall (>40mm) expected on Thursday, March 13, 2025.</p>
+                            <div class="alert-actions">
+                                <span class="alert-time">Issued: 2 hours ago</span>
+                                <div class="action-buttons">
+                                    <button class="action-btn"><i class="fas fa-check"></i> Acknowledge</button>
+                                    <button class="action-btn"><i class="fas fa-bell-slash"></i> Mute</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert-card medium">
+                        <div class="alert-icon">
+                            <i class="fas fa-wind"></i>
+                        </div>
+                        <div class="alert-content">
+                            <div class="alert-header">
+                                <h4>Wind Advisory</h4>
+                                <span class="alert-priority">Medium Priority</span>
+                            </div>
+                            <p>Wind speeds of 20-25 km/h expected on Friday, March 14, 2025. May affect spray operations.</p>
+                            <div class="alert-actions">
+                                <span class="alert-time">Issued: 5 hours ago</span>
+                                <div class="action-buttons">
+                                    <button class="action-btn"><i class="fas fa-check"></i> Acknowledge</button>
+                                    <button class="action-btn"><i class="fas fa-bell-slash"></i> Mute</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="alert-preferences">
+                    <h3>Your Alert Preferences</h3>
+                    <div class="preference-settings">
+                        <div class="preference-category">
+                            <h4>Rain Alerts</h4>
+                            <div class="preference-option">
+                                <label class="toggle">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="option-details">
+                                    <p>Heavy Rain (>30mm/day)</p>
+                                    <span class="priority-badge high">High</span>
+                                </div>
+                            </div>
+                            <div class="preference-option">
+                                <label class="toggle">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="option-details">
+                                    <p>Moderate Rain (10-30mm/day)</p>
+                                    <span class="priority-badge medium">Medium</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="preference-category">
+                            <h4>Temperature Alerts</h4>
+                            <div class="preference-option">
+                                <label class="toggle">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="option-details">
+                                    <p>High Temperature (>35°C)</p>
+                                    <span class="priority-badge high">High</span>
+                                </div>
+                            </div>
+                            <div class="preference-option">
+                                <label class="toggle">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="option-details">
+                                    <p>Frost Risk (<4°C)</p>
+                                    <span class="priority-badge high">High</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="preference-category">
+                            <h4>Other Alerts</h4>
+                            <div class="preference-option">
+                                <label class="toggle">
+                                    <input type="checkbox" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="option-details">
+                                    <p>High Wind (>25 km/h)</p>
+                                    <span class="priority-badge medium">Medium</span>
+                                </div>
+                            </div>
+                            <div class="preference-option">
+                                <label class="toggle">
+                                    <input type="checkbox">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                                <div class="option-details">
+                                    <p>Low Humidity (<30%)</p>
+                                    <span class="priority-badge low">Low</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Weather Analytics View (Hidden by default) -->
+            <div id="analysis-view" class="weather-view hidden">
+                <div class="analytics-header">
+                    <h3>Advanced Weather Analytics</h3>
+                    <div class="analytics-controls">
+                        <select id="analytics-crop">
+                            <option value="all">All Crops</option>
+                            <option value="wheat">Wheat</option>
+                            <option value="rice">Rice</option>
+                            <option value="corn">Corn</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="analytics-cards">
+                    <div class="analytics-card">
+                        <h4>Growing Degree Days (GDD)</h4>
+                        <div class="analytics-value">
+                            <span class="value">342</span>
+                            <span class="unit">GDD</span>
+                        </div>
+                        <div class="analytics-chart">
+                            <canvas id="gddChart"></canvas>
+                        </div>
+                        <div class="analytics-insight">
+                            <i class="fas fa-lightbulb"></i>
+                            <p>Your wheat crop has accumulated 72% of required GDD for the current growth stage.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card">
+                        <h4>Evapotranspiration (ET)</h4>
+                        <div class="analytics-value">
+                            <span class="value">4.8</span>
+                            <span class="unit">mm/day</span>
+                        </div>
+                        <div class="analytics-chart">
+                            <canvas id="etChart"></canvas>
+                        </div>
+                        <div class="analytics-insight">
+                            <i class="fas fa-lightbulb"></i>
+                            <p>Current ET rate suggests irrigation requirement of 14mm every 3 days for optimal growth.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card">
+                        <h4>Precipitation Forecast vs. Need</h4>
+                        <div class="analytics-chart full">
+                            <canvas id="precipitationChart"></canvas>
+                        </div>
+                        <div class="analytics-insight">
+                            <i class="fas fa-lightbulb"></i>
+                            <p>Expected rainfall will meet 80% of crop water needs for the next week. Plan for supplemental irrigation.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="analytics-card">
+                        <h4>Crop Growth Stage Calendar</h4>
+                        <div class="growth-calendar">
+                            <div class="calendar-header">
+                                <span>Jan</span>
+                                <span>Feb</span>
+                                <span>Mar</span>
+                                <span>Apr</span>
+                                <span>May</span>
+                                <span>Jun</span>
+                                <span>Jul</span>
+                                <span>Aug</span>
+                                <span>Sep</span>
+                                <span>Oct</span>
+                                <span>Nov</span>
+                                <span>Dec</span>
+                            </div>
+                            <div class="crop-timeline">
+                                <div class="crop-row">
+                                    <span class="crop-label">Wheat</span>
+                                    <div class="timeline-bar">
+                                        <div class="stage-marker" style="left: 12.5%;">Sowing</div>
+                                        <div class="stage-marker current" style="left: 25%;">Heading</div>
+                                        <div class="stage-marker" style="left: 37.5%;">Harvest</div>
+                                    </div>
+                                </div>
+                                <div class="crop-row">
+                                    <span class="crop-label">Rice</span>
+                                    <div class="timeline-bar">
+                                        <div class="stage-marker" style="left: 37.5%;">Sowing</div>
+                                        <div class="stage-marker" style="left: 62.5%;">Harvest</div>
+                                    </div>
+                                </div>
+                                <div class="crop-row">
+                                    <span class="crop-label">Corn</span>
+                                    <div class="timeline-bar">
+                                        <div class="stage-marker" style="left: 25%;">Sowing</div>
+                                        <div class="stage-marker" style="left: 58.3%;">Harvest</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Advanced Weather Insights Section -->
+                <div class="advanced-insights">
+                    <h3>Advanced Weather Insights</h3>
+                    <div class="insights-container">
+                        <div class="insight-section">
+                            <h4>Seasonal Outlook (Next 3 Months)</h4>
+                            <div class="seasonal-predictions">
+                                <div class="prediction-item">
+                                    <h5>Temperature</h5>
+                                    <div class="prediction-graphic">
+                                        <div class="prediction-bar">
+                                            <div class="prediction-indicator" style="left: 70%;"></div>
+                                            <div class="prediction-scale">
+                                                <span>Below Normal</span>
+                                                <span>Normal</span>
+                                                <span>Above Normal</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p>70% probability of above-normal temperatures</p>
+                                </div>
+                                <div class="prediction-item">
+                                    <h5>Precipitation</h5>
+                                    <div class="prediction-graphic">
+                                        <div class="prediction-bar">
+                                            <div class="prediction-indicator" style="left: 30%;"></div>
+                                            <div class="prediction-scale">
+                                                <span>Below Normal</span>
+                                                <span>Normal</span>
+                                                <span>Above Normal</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p>60% probability of below-normal rainfall</p>
+                                </div>
+                            </div>
+                            <div class="seasonal-recommendation">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div>
+                                    <h5>Drought Risk Alert</h5>
+                                    <p>The combination of higher temperatures and lower rainfall indicates potential drought conditions. Consider drought-resistant varieties for next planting.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="insight-section">
+                            <h4>Pest & Disease Weather Risk</h4>
+                            <div class="risk-assessment">
+                                <div class="risk-item high">
+                                    <div class="risk-header">
+                                        <h5>Wheat Rust Risk</h5>
+                                        <span class="risk-level">High</span>
+                                    </div>
+                                    <p>Current humid conditions and temperature range (22-28°C) are ideal for wheat rust development.</p>
+                                    <div class="risk-action">
+                                        <button class="action-btn"><i class="fas fa-shield-alt"></i> Prevention Plan</button>
+                                    </div>
+                                </div>
+                                <div class="risk-item medium">
+                                    <div class="risk-header">
+                                        <h5>Aphid Population</h5>
+                                        <span class="risk-level">Medium</span>
+                                    </div>
+                                    <p>Warm temperatures without heavy rainfall create favorable conditions for aphid reproduction.</p>
+                                    <div class="risk-action">
+                                        <button class="action-btn"><i class="fas fa-shield-alt"></i> Prevention Plan</button>
+                                    </div>
+                                </div>
+                                <div class="risk-item low">
+                                    <div class="risk-header">
+                                        <h5>Rice Blast</h5>
+                                        <span class="risk-level">Low</span>
+                                    </div>
+                                    <p>Current conditions are not favorable for rice blast development.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Farm Operations Weather Planner -->
+                <div class="operations-planner">
+                    <h3>Farm Operations Weather Planner</h3>
+                    <div class="planner-header">
+                        <p>Plan your farm operations based on optimal weather conditions</p>
+                        <div class="planner-controls">
+                            <select id="operation-type">
+                                <option value="all">All Operations</option>
+                                <option value="planting">Planting</option>
+                                <option value="spraying">Spraying</option>
+                                <option value="harvesting">Harvesting</option>
+                                <option value="irrigation">Irrigation</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="operations-timeline">
+                        <div class="timeline-header">
+                            <span>Today</span>
+                            <span>Wed</span>
+                            <span>Thu</span>
+                            <span>Fri</span>
+                            <span>Sat</span>
+                            <span>Sun</span>
+                            <span>Mon</span>
+                        </div>
+                        
+                        <div class="operation-rows">
+                            <div class="operation-row">
+                                <span class="operation-label">Spraying</span>
+                                <div class="suitability-bars">
+                                    <div class="suitability-bar optimal">
+                                        <span class="suitability-text">Optimal</span>
+                                    </div>
+                                    <div class="suitability-bar optimal">
+                                        <span class="suitability-text">Optimal</span>
+                                    </div>
+                                    <div class="suitability-bar not-suitable">
+                                        <span class="suitability-text">Not Suitable</span>
+                                    </div>
+                                    <div class="suitability-bar not-suitable">
+                                        <span class="suitability-text">Not Suitable</span>
+                                    </div>
+                                    <div class="suitability-bar marginal">
+                                        <span class="suitability-text">Marginal</span>
+                                    </div>
+                                    <div class="suitability-bar suitable">
+                                        <span class="suitability-text">Suitable</span>
+                                    </div>
+                                    <div class="suitability-bar optimal">
+                                        <span class="suitability-text">Optimal</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="operation-row">
+                                <span class="operation-label">Harvesting</span>
+                                <div class="suitability-bars">
+                                    <div class="suitability-bar optimal">
+                                        <span class="suitability-text">Optimal</span>
+                                    </div>
+                                    <div class="suitability-bar suitable">
+                                        <span class="suitability-text">Suitable</span>
+                                    </div>
+                                    <div class="suitability-bar not-suitable">
+                                        <span class="suitability-text">Not Suitable</span>
+                                    </div>
+                                    <div class="suitability-bar not-suitable">
+                                        <span class="suitability-text">Not Suitable</span>
+                                    </div>
+                                    <div class="suitability-bar not-suitable">
+                                        <span class="suitability-text">Not Suitable</span>
+                                    </div>
+                                    <div class="suitability-bar marginal">
+                                        <span class="suitability-text">Marginal</span>
+                                    </div>
+                                    <div class="suitability-bar suitable">
+                                        <span class="suitability-text">Suitable</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="operation-row">
+                                <span class="operation-label">Irrigation</span>
+                                <div class="suitability-bars">
+                                    <div class="suitability-bar not-suitable">
+                                        <span class="suitability-text">Not Needed</span>
+                                    </div>
+                                    <div class="suitability-bar not-suitable">
+                                        <span class="suitability-text">Not Needed</span>
+                                    </div>
+                                    <div class="suitability-bar not-suitable">
+                                        <span class="suitability-text">Not Needed</span>
+                                    </div>
+                                    <div class="suitability-bar not-suitable">
+                                        <span class="suitability-text">Not Needed</span>
+                                    </div>
+                                    <div class="suitability-bar optimal">
+                                        <span class="suitability-text">Optimal</span>
+                                    </div>
+                                    <div class="suitability-bar optimal">
+                                        <span class="suitability-text">Optimal</span>
+                                    </div>
+                                    <div class="suitability-bar suitable">
+                                        <span class="suitability-text">Suitable</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="operation-recommendations">
+                        <h4>Recommended Actions</h4>
+                        <div class="recommendation-list">
+                            <div class="recommendation-item">
+                                <div class="recommendation-icon">
+                                    <i class="fas fa-spray-can"></i>
+                                </div>
+                                <div class="recommendation-content">
+                                    <h5>Spray wheat fields today or tomorrow</h5>
+                                    <p>Current conditions are optimal for fungicide application. Wind speeds below 10km/h and no rain expected.</p>
+                                    <a href="#" class="recommendation-action">Schedule Now</a>
+                                </div>
+                            </div>
+                            
+                            <div class="recommendation-item">
+                                <div class="recommendation-icon">
+                                    <i class="fas fa-tractor"></i>
+                                </div>
+                                <div class="recommendation-content">
+                                    <h5>Harvest corn in North Field today</h5>
+                                    <p>Optimal conditions with warm temperatures and low humidity. Heavy rain expected on Thursday will delay harvesting operations.</p>
+                                    <a href="#" class="recommendation-action">Schedule Now</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+            </main>
+        </div>
+
+        
+
+        <script src="app.js"></script>
+        <button id="logout-btn">Logout</button>
+        <script src="Language.js"></script>
+    </body>
+    </html>

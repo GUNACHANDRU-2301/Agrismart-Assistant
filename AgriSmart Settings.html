@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriSmart Settings</title>
+    <link rel="stylesheet" href="Agri.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const username = localStorage.getItem('agrismart_username');
+            if (!username) {
+                alert('Please log in first.');
+                window.location.href = 'login.html';  // Redirect to login page
+            } else {
+                // Load user settings
+                loadUserSettings();
+            }
+        });
+
+        function loadUserSettings() {
+            // Load settings from localStorage
+            const userSettings = JSON.parse(localStorage.getItem('agrismart_settings')) || {
+                language: 'en',
+                notifications: true,
+                darkMode: false,
+                dataSync: true,
+                units: 'metric',
+                syncInterval: 30
+            };
+
+            // Set form values
+            document.getElementById('language').value = userSettings.language;
+            document.getElementById('notification-toggle').checked = userSettings.notifications;
+            document.getElementById('dark-mode-toggle').checked = userSettings.darkMode;
+            document.getElementById('data-sync-toggle').checked = userSettings.dataSync;
+            document.getElementById('units').value = userSettings.units;
+            document.getElementById('sync-interval').value = userSettings.syncInterval;
+            
+            // Load profile info
+            document.getElementById('profile-name').value = localStorage.getItem('agrismart_username') || '';
+            document.getElementById('profile-email').value = localStorage.getItem('agrismart_email') || '';
+            document.getElementById('profile-phone').value = localStorage.getItem('agrismart_phone') || '';
+        }
+
+        function saveSettings() {
+            // Save settings to localStorage
+            const userSettings = {
+                language: document.getElementById('language').value,
+                notifications: document.getElementById('notification-toggle').checked,
+                darkMode: document.getElementById('dark-mode-toggle').checked,
+                dataSync: document.getElementById('data-sync-toggle').checked,
+                units: document.getElementById('units').value,
+                syncInterval: document.getElementById('sync-interval').value
+            };
+            
+            localStorage.setItem('agrismart_settings', JSON.stringify(userSettings));
+            
+            // Save profile info
+            localStorage.setItem('agrismart_username', document.getElementById('profile-name').value);
+            localStorage.setItem('agrismart_email', document.getElementById('profile-email').value);
+            localStorage.setItem('agrismart_phone', document.getElementById('profile-phone').value);
+            
+            // Show success message
+            const successMessage = document.getElementById('save-success');
+            successMessage.classList.remove('hidden');
+            setTimeout(() => {
+                successMessage.classList.add('hidden');
+            }, 3000);
+
+            // Apply settings immediately
+            applySettings(userSettings);
+        }
+
+        function applySettings(settings) {
+            // Apply dark mode if enabled
+            if (settings.darkMode) {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+            
+            // Apply language change
+            // This would typically update the UI language
+            // For demonstration, we'll just update the language selector in the header
+            const headerLanguageSelect = parent.document.getElementById('language');
+            if (headerLanguageSelect) {
+                headerLanguageSelect.value = settings.language;
+            }
+        }
+
+        function clearCache() {
+            // Clear app cache
+            const cacheTypes = ['market-data', 'weather-data', 'crop-images'];
+            cacheTypes.forEach(type => {
+                localStorage.removeItem(`agrismart_cache_${type}`);
+            });
+            
+            // Show success message
+            const successMessage = document.getElementById('cache-success');
+            successMessage.classList.remove('hidden');
+            setTimeout(() => {
+                successMessage.classList.add('hidden');
+            }, 3000);
+        }
+
+        function resetSettings() {
+            if (confirm('Are you sure you want to reset all settings to default?')) {
+                localStorage.removeItem('agrismart_settings');
+                loadUserSettings();
+                
+                // Show success message
+                const successMessage = document.getElementById('reset-success');
+                successMessage.classList.remove('hidden');
+                setTimeout(() => {
+                    successMessage.classList.add('hidden');
+                }, 3000);
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <nav class="sidebar">
+            <div class="logo">
+                <img src="/api/placeholder/80/80" alt="AgriSmart Logo">
+                <h2>AgriSmart</h2>
+            </div>
+            <ul class="nav-links">
+                <li><a href="index.html#dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="index.html#crop-management"><i class="fas fa-seedling"></i> Crop Management</a></li>
+                <li><a href="index.html#disease-detection"><i class="fas fa-microscope"></i> Disease Detection</a></li>
+                <li><a href="index.html#market-prices"><i class="fas fa-chart-line"></i> Market Prices</a></li>
+                <li><a href="index.html#weather"><i class="fas fa-cloud-sun-rain"></i> Weather</a></li>
+                <li><a href="index.html#soil-health"><i class="fas fa-flask"></i> Soil Health</a></li>
+                <li class="active"><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+            <div class="offline-mode">
+                <label class="switch">
+                    <input type="checkbox" id="offline-toggle">
+                    <span class="slider round"></span>
+                </label>
+                <span>Offline Mode</span>
+            </div>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header>
+                <div class="search-bar">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search...">
+                </div>
+                <div class="language-selector">
+                    <select id="header-language">
+                        <option value="en">English</option>
+                        <option value="hi">हिन्दी</option>
+                        <option value="te">తెలుగు</option>
+                        <option value="ta">தமிழ்</option>
+                        <option value="pa">ਪੰਜਾਬੀ</option>
+                    </select>
+                </div>
+                <div class="user-profile">
+                    <span id="welcome-text">Welcome, Farmer</span>
+                    <img src="/api/placeholder/40/40" alt="User Profile">
+                </div>
+            </header>
+
+            <!-- Settings Section -->
+            <section id="settings" class="settings-section">
+                <h2>Settings</h2>
+                
+                <div class="settings-container">
+                    <div class="settings-sidebar">
+                        <ul>
+                            <li class="active" data-tab="general"><i class="fas fa-sliders-h"></i> General</li>
+                            <li data-tab="profile"><i class="fas fa-user"></i> Profile</li>
+                            <li data-tab="notifications"><i class="fas fa-bell"></i> Notifications</li>
+                            <li data-tab="data"><i class="fas fa-database"></i> Data & Storage</li>
+                            <li data-tab="help"><i class="fas fa-question-circle"></i> Help & Support</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="settings-content">
+                        <!-- General Settings -->
+                        <div id="general" class="settings-tab active">
+                            <h3>General Settings</h3>
+                            
+                            <div class="settings-group">
+                                <label for="language">Language</label>
+                                <select id="language" class="settings-input">
+                                    <option value="en">English</option>
+                                    <option value="hi">हिन्दी</option>
+                                    <option value="te">తెలుగు</option>
+                                    <option value="ta">தமிழ்</option>
+                                    <option value="pa">ਪੰਜਾਬੀ</option>
+                                </select>
+                            </div>
+                            
+                            <div class="settings-group">
+                                <label for="units">Units</label>
+                                <select id="units" class="settings-input">
+                                    <option value="metric">Metric (°C, km, mm)</option>
+                                    <option value="imperial">Imperial (°F, mi, in)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="settings-group toggle-switch">
+                                <label for="dark-mode-toggle">Dark Mode</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="dark-mode-toggle">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Settings -->
+                        <div id="profile" class="settings-tab">
+                            <h3>Profile Information</h3>
+                            
+                            <div class="profile-image">
+                                <img src="/api/placeholder/100/100" alt="Profile Picture">
+                                <button class="change-photo-btn">Change Photo</button>
+                            </div>
+                            
+                            <div class="settings-group">
+                                <label for="profile-name">Full Name</label>
+                                <input type="text" id="profile-name" class="settings-input" placeholder="Your Name">
+                            </div>
+                            
+                            <div class="settings-group">
+                                <label for="profile-email">Email</label>
+                                <input type="email" id="profile-email" class="settings-input" placeholder="your.email@example.com">
+                            </div>
+                            
+                            <div class="settings-group">
+                                <label for="profile-phone">Phone Number</label>
+                                <input type="tel" id="profile-phone" class="settings-input" placeholder="Your Phone Number">
+                            </div>
+                            
+                            <div class="settings-group">
+                                <label for="profile-password">Password</label>
+                                <input type="password" id="profile-password" class="settings-input" placeholder="••••••••">
+                                <button class="change-password-btn">Change Password</button>
+                            </div>
+                        </div>
+                        
+                        <!-- Notification Settings -->
+                        <div id="notifications" class="settings-tab">
+                            <h3>Notification Settings</h3>
+                            
+                            <div class="settings-group toggle-switch">
+                                <label for="notification-toggle">Enable Notifications</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="notification-toggle">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="settings-group checkbox">
+                                <label>Notification Types</label>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="weather-alerts" checked>
+                                    <label for="weather-alerts">Weather Alerts</label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="pest-alerts" checked>
+                                    <label for="pest-alerts">Pest & Disease Alerts</label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="market-alerts" checked>
+                                    <label for="market-alerts">Market Price Alerts</label>
+                                </div>
+                                <div class="checkbox-group">
+                                    <input type="checkbox" id="irrigation-alerts" checked>
+                                    <label for="irrigation-alerts">Irrigation System Alerts</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Data & Storage Settings -->
+                        <div id="data" class="settings-tab">
+                            <h3>Data & Storage</h3>
+                            
+                            <div class="settings-group toggle-switch">
+                                <label for="data-sync-toggle">Sync Data</label>
+                                <label class="switch">
+                                    <input type="checkbox" id="data-sync-toggle">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            
+                            <div class="settings-group">
+                                <label for="sync-interval">Sync Interval (minutes)</label>
+                                <input type="number" id="sync-interval" class="settings-input" min="15" max="180" value="30">
+                            </div>
+                            
+                            <div class="settings-group">
+                                <label>Data Storage</label>
+                                <div class="storage-info">
+                                    <div class="storage-bar">
+                                        <div class="storage-used" style="width: 45%;"></div>
+                                    </div>
+                                    <p>45% used (450 MB of 1 GB)</p>
+                                </div>
+                                <button id="clear-cache-btn" class="secondary-btn" onclick="clearCache()">Clear Cache</button>
+                                <div id="cache-success" class="success-message hidden">Cache cleared successfully!</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Help & Support Settings -->
+                        <div id="help" class="settings-tab">
+                            <h3>Help & Support</h3>
+                            
+                            <div class="settings-group">
+                                <h4>Contact Support</h4>
+                                <p>Email: support@agrismart.com</p>
+                                <p>Phone: 1-800-AGRISMART</p>
+                                <button class="primary-btn">Contact Support</button>
+                            </div>
+                            
+                            <div class="settings-group">
+                                <h4>Documentation</h4>
+                                <ul class="documentation-links">
+                                    <li><a href="#"><i class="fas fa-book"></i> User Guide</a></li>
+                                    <li><a href="#"><i class="fas fa-video"></i> Video Tutorials</a></li>
+                                    <li><a href="#"><i class="fas fa-question-circle"></i> FAQ</a></li>
+                                </ul>
+                            </div>
+                            
+                            <div class="settings-group">
+                                <h4>About</h4>
+                                <p><strong>AgriSmart</strong> Version 1.0.0</p>
+                                <p>&copy; 2025 AgriSmart Technologies</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-actions">
+                    <button id="reset-settings-btn" class="danger-btn" onclick="resetSettings()">Reset Settings</button>
+                    <button id="save-settings-btn" class="primary-btn" onclick="saveSettings()">Save Changes</button>
+                    <div id="save-success" class="success-message hidden">Settings saved successfully!</div>
+                    <div id="reset-success" class="success-message hidden">Settings reset successfully!</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // Tab switching functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const tabLinks = document.querySelectorAll('.settings-sidebar li');
+            const tabContents = document.querySelectorAll('.settings-tab');
+            
+            tabLinks.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    // Remove active class from all tabs
+                    tabLinks.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class to clicked tab
+                    this.classList.add('active');
+                    
+                    // Show corresponding content
+                    const tabId = this.getAttribute('data-tab');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Logout button functionality
+            document.getElementById('logout-btn').addEventListener('click', function() {
+                if (confirm('Are you sure you want to log out?')) {
+                    localStorage.removeItem('agrismart_username');
+                    window.location.href = 'login.html';
+                }
+            });
+        });
+    </script>
+    <button id="logout-btn">Logout</button>
+</body>
+</html>
