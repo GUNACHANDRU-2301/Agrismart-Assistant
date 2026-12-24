@@ -159,43 +159,24 @@ document.addEventListener('DOMContentLoaded', function() {
     // Handle form submission
     loginForm.addEventListener('submit', function(e) {
         e.preventDefault();
-        window.location.href = "Agri.html"; 
-        
+
         if (validateForm()) {
-            // Save credentials if remember me is checked
+            // Save active session username so Agri.html allows access
+            localStorage.setItem('agrismart_username', usernameInput.value.trim());
+
+            // Save remember-me preference
             if (rememberCheckbox.checked) {
-                localStorage.setItem('agrismart_username', usernameInput.value);
                 localStorage.setItem('agrismart_remember', 'true');
             } else {
-                localStorage.removeItem('agrismart_username');
                 localStorage.removeItem('agrismart_remember');
             }
-            
+
             // Show loading state
             const loginBtn = document.querySelector('.login-btn');
-            const originalBtnText = loginBtn.textContent;
             loginBtn.textContent = 'Signing in...';
             loginBtn.disabled = true;
-            
-            // Simulate API call with setTimeout (replace with actual API call)
-            setTimeout(function() {
-                // For demonstration - in real app, replace with actual authentication
-                console.log('Login attempt with:', {
-                    username: usernameInput.value,
-                    password: passwordInput.value.replace(/./g, '*'),
-                    remember: rememberCheckbox.checked
-                });
-                
-                // Redirect to dashboard (simulate successful login)
-                // window.location.href = 'dashboard.html';
-                
-                // For demo, reset the button
-                loginBtn.textContent = originalBtnText;
-                loginBtn.disabled = false;
-                
-                // Show success message (for demo)
-                alert('Login successful! Redirecting to dashboard...');
-            }, 1500);
+
+            window.location.href = 'Agri.html';
         }
     });
     
