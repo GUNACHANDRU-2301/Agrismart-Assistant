@@ -5,10 +5,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const sendVerificationBtn = document.getElementById('send-verification');
     const otpInputs = document.querySelectorAll('.otp-input');
 
-    // Twilio Verification Details
-    const TWILIO_ACCOUNT_SID = 'YOUR_TWILIO_ACCOUNT_SID';
-    const TWILIO_AUTH_TOKEN = 'YOUR_TWILIO_AUTH_TOKEN';
-    const TWILIO_VERIFY_SERVICE_SID = 'YOUR_TWILIO_VERIFY_SERVICE_SID';
+    const API_BASE_URL = 'http://localhost:5000';
 
     if (!registerForm) {
         console.error("❌ Form not found! Check if 'register-form' exists in HTML.");
@@ -88,17 +85,13 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // Send OTP using Twilio Verify API
-        fetch('https://verify.twilio.com/v2/Services/' + TWILIO_VERIFY_SERVICE_SID + '/Verifications', {
+        // Send OTP via Flask backend (keeps Twilio credentials off the client)
+        fetch(`${API_BASE_URL}/api/send-otp`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'Authorization': 'Basic ' + btoa(TWILIO_ACCOUNT_SID + ':' + TWILIO_AUTH_TOKEN)
+                'Content-Type': 'application/json'
             },
-            body: new URLSearchParams({
-                To: phone,
-                Channel: 'sms'
-            })
+            body: JSON.stringify({ phone })
         })
         .then(response => {
             if (!response.ok) {
@@ -111,11 +104,10 @@ document.addEventListener('DOMContentLoaded', function () {
             registrationSection.style.display = 'none';
             verificationSection.style.display = 'block';
 
-            // Store user details for later use
+            // Store non-sensitive user details for later use
             localStorage.setItem('agrismart_fullname', fullname);
             localStorage.setItem('agrismart_email', email);
             localStorage.setItem('agrismart_phone', phone);
-            localStorage.setItem('agrismart_password', password);
 
             // Focus on first OTP input
             if (otpInputs.length > 0) {
@@ -145,16 +137,15 @@ document.addEventListener('DOMContentLoaded', function () {
             return;
         }
 
-        // Verify OTP using Twilio Verify API
-        fetch('https://verify.twilio.com/v2/Services/' + TWILIO_VERIFY_SERVICE_SID + '/VerificationCheck', {
+        // Verify OTP via Flask backend
+        fetch(`${API_BASE_URL}/api/verify-otp`, {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
-                'Authorization': 'Basic ' + btoa(TWILIO_ACCOUNT_SID + ':' + TWILIO_AUTH_TOKEN)
+                'Content-Type': 'application/json'
             },
-            body: new URLSearchParams({
-                To: phone,
-                Code: userVerificationCode
+            body: JSON.stringify({
+                phone,
+                code: userVerificationCode
             })
         })
         .then(response => {
@@ -166,12 +157,9 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(data => {
             if (data.status === 'approved') {
                 // Successful verification
-                alert('🎉 Phone verified! Registration successful! Redirecting to login...');
-                
-                // Clear sensitive data from localStorage
-                localStorage.removeItem('agrismart_password');
-                
-                // Redirect to login page
+                alert('🎉 Phone verified! Registration successful! Redirecting to dashboard...');
+
+                // Redirect to dashboard
                 window.location.href = "Agri.html";
             } else {
                 alert('Verification failed. Please try again.');

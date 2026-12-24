@@ -1,19 +1,25 @@
-const mysql = require('mysql');
-const axios = require('axios');
-
-// Fetch data from Python API
-axios.get('http://localhost:5000/get-data')  // Ensure this matches your Python route
-    .then(response => {
-        console.log('✅ Data fetched successfully:', response.data);
-    })
-    .catch(error => {
-        console.error('❌ Error fetching data:', error.message);
-    });
-
-
 // app.js - Main JavaScript file for AgriSmart Application
 
+const API_BASE_URL = 'http://localhost:5000';
+
+// Fetch crop data from Python Flask API (non-blocking if backend is offline)
+async function fetchBackendCrops() {
+    try {
+        const response = await fetch(`${API_BASE_URL}/get-data`);
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        const data = await response.json();
+        console.log('Data fetched successfully:', data);
+        return data;
+    } catch (error) {
+        console.warn('Backend API unavailable, running in local mode:', error.message);
+        return null;
+    }
+}
+
 document.addEventListener('DOMContentLoaded', function() {
+    fetchBackendCrops();
     // Check user authentication
     checkAuth();
     
